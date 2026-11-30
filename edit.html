@@ -1045,6 +1045,7 @@ function saveProject(){
     canvas.setWidth(canvasWidth); canvas.setHeight(canvasHeight);
     if(data.bg) document.getElementById("canvasBg").value = data.bg;
     canvas.loadFromJSON(data.json, function(){
+      canvas.setBackgroundColor(data.bg || "#ffffff", canvas.renderAll.bind(canvas));
       canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; });
       canvas.renderAll(); isLoadingHistory = false;
       history = []; historyIndex = -1; saveHistory(); updateUI();

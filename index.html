@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@400;700&family=Kaisei+HarunoUmi:wght@400;700&family=Kaisei+Tokumin:wght@400;700;800&family=Klee+One:wght@400;600&family=Kosugi&family=Kosugi+Maru&family=M+PLUS+1p:wght@400;500;700;800;900&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;500;700;900&family=New+Tegomin&family=Nikukyu&family=Potta+One&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Sawarabi+Gothic&family=Sawarabi+Mincho&family=Shippori+Mincho:wght@400;500;700;800&family=Stick&family=Train+One&family=Yusei+Magic&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Antique&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Hina+Mincho&family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:#0a0a0b;color:#ececf1;min-height:100vh}
@@ -32,6 +33,10 @@
   .sec:first-child{margin-top:0}
   .desc{font-size:11px;color:#9c9ca6;line-height:1.5}
   .sizes{display:flex;gap:8px;flex-wrap:wrap}
+  .tpl-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+  .tpl-row .card{min-width:228px;max-width:228px;scroll-snap-align:start}
+  .tpl-row .thumb{font-size:20px;font-weight:700;padding:6px;text-align:center}
+  .tpl-row .thumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 </head>
 <body>
@@ -41,7 +46,7 @@
 </header>
 <main>
   <div class="sec">テンプレートから作る</div>
-  <div class="grid" id="tplGrid"></div>
+  <div class="tpl-row" id="tplGrid"></div>
   <div class="sec">サイズを選んで作る</div>
   <div class="sizes">
     <button class="btn" onclick="createWithSize(1200, 800)">標準 1200×800</button>
@@ -98,13 +103,17 @@ function render(){
 function openProject(id){ location.href = "edit.html?id=" + id; }
 const TEMPLATES = [
   {
-    name: "テキストロゴ", desc: "太字テキストだけの、シンプルで強いロゴ", w: 1200, h: 800,
+    name: "テキストロゴ", desc: "太字テキストのシンプルで強いロゴ", w: 1200, h: 800, bg: "#ffffff",
+    pv: { text: "LOGO", font: "Dela Gothic One", color: "#111111", bg: "#ffffff" },
     objects: [
-      { type: "textbox", originX: "center", originY: "center", left: 600, top: 400, width: 900, fontSize: 130, fontFamily: "Dela Gothic One", fill: "#111111", text: "LOGO", textAlign: "center", customType: "text", customName: "テキスト" }
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 385, width: 900, fontSize: 130, fontFamily: "Dela Gothic One", fill: "#111111", text: "LOGO", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 490, width: 120, height: 10, fill: "#0d99ff", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 540, width: 700, fontSize: 26, fontFamily: "Zen Kaku Gothic New", fill: "#888888", charSpacing: 600, text: "TAGLINE", textAlign: "center", customType: "text", customName: "テキスト" }
     ]
   },
   {
-    name: "丸バッジ", desc: "丸いバッジ型。アイコンやプロフィール画像に", w: 800, h: 800,
+    name: "丸バッジ", desc: "丸いバッジ型。アイコンやプロフィール画像に", w: 800, h: 800, bg: "#ffffff",
+    pv: { text: "BADGE", font: "Zen Kaku Gothic New", color: "#ffffff", bg: "#111111" },
     objects: [
       { type: "circle", originX: "center", originY: "center", left: 400, top: 400, radius: 250, fill: "#111111", customType: "shape", customName: "図形" },
       { type: "circle", originX: "center", originY: "center", left: 400, top: 400, radius: 214, fill: "transparent", stroke: "#ffffff", strokeWidth: 4, customType: "shape", customName: "図形" },
@@ -113,17 +122,103 @@ const TEMPLATES = [
     ]
   },
   {
-    name: "枠つきタイトル", desc: "枠と見出しのセット。告知画像やサムネの土台に", w: 1200, h: 800,
+    name: "枠つきタイトル", desc: "枠と見出しのセット。告知画像やサムネの土台に", w: 1200, h: 800, bg: "#ffffff",
+    pv: { text: "タイトル", font: "Zen Kaku Gothic New", color: "#111111", bg: "#ffffff" },
     objects: [
       { type: "rect", originX: "center", originY: "center", left: 600, top: 400, width: 920, height: 520, fill: "transparent", stroke: "#111111", strokeWidth: 6, customType: "shape", customName: "図形" },
       { type: "textbox", originX: "center", originY: "center", left: 600, top: 370, width: 820, fontSize: 84, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#111111", text: "タイトル", textAlign: "center", customType: "text", customName: "テキスト" },
       { type: "textbox", originX: "center", originY: "center", left: 600, top: 465, width: 820, fontSize: 32, fontFamily: "Zen Kaku Gothic New", fill: "#666666", text: "サブタイトルをここに入力", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "ネオン", desc: "暗い背景に光る文字。ゲームや夜の雰囲気に", w: 1200, h: 800, bg: "#101014",
+    pv: { text: "NEON", font: "Dela Gothic One", color: "#00e5ff", bg: "#101014" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 370, width: 900, fontSize: 150, fontFamily: "Dela Gothic One", fill: "#00e5ff", shadow: { color: "#00e5ff", blur: 38, offsetX: 0, offsetY: 0 }, text: "NEON", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 500, width: 700, fontSize: 34, fontFamily: "Zen Kaku Gothic New", fill: "#ff4fd8", charSpacing: 400, shadow: { color: "#ff4fd8", blur: 24, offsetX: 0, offsetY: 0 }, text: "ナイトモード", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "レトロポップ", desc: "明るい色と丸みのあるポップなデザイン", w: 1000, h: 800, bg: "#fff7ae",
+    pv: { text: "POP!", font: "Mochiy Pop One", color: "#ffffff", bg: "#ff6b6b" },
+    objects: [
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 400, width: 760, height: 460, rx: 40, ry: 40, fill: "#ff6b6b", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 375, width: 700, fontSize: 120, fontFamily: "Mochiy Pop One", fill: "#ffffff", text: "POP!", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 480, width: 700, fontSize: 32, fontFamily: "Zen Kaku Gothic New", fill: "#ffffff", charSpacing: 300, text: "RETRO POP", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "ミニマル", desc: "余白と字間で魅せる、すっきりした英字ロゴ", w: 1200, h: 800, bg: "#ffffff",
+    pv: { text: "STUDIO", font: "Zen Kaku Gothic New", color: "#111111", bg: "#ffffff" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 375, width: 900, fontSize: 46, fontFamily: "Zen Kaku Gothic New", fill: "#111111", charSpacing: 900, text: "STUDIO", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 425, width: 200, height: 2, fill: "#111111", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 462, width: 700, fontSize: 22, fontFamily: "Zen Kaku Gothic New", fill: "#999999", charSpacing: 200, text: "design works", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "ゲーム風", desc: "ドット文字と破線の枠でレトロゲーム感", w: 1000, h: 800, bg: "#0b0f0c",
+    pv: { text: "GAME", font: "DotGothic16", color: "#22ff88", bg: "#0b0f0c" },
+    objects: [
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 400, width: 880, height: 560, fill: "transparent", stroke: "#22ff88", strokeWidth: 4, strokeDashArray: [12, 10], customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 375, width: 860, fontSize: 84, fontFamily: "DotGothic16", fill: "#22ff88", text: "GAME START", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 475, width: 700, fontSize: 30, fontFamily: "DotGothic16", fill: "#a7f3c9", charSpacing: 300, text: "PRESS ANY KEY", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "和風", desc: "明朝の大きな文字と判子のアクセント", w: 1000, h: 800, bg: "#fdfbf5",
+    pv: { text: "和風", font: "Shippori Mincho", color: "#1a1a1a", bg: "#fdfbf5" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 460, top: 365, width: 600, fontSize: 170, fontFamily: "Shippori Mincho", fill: "#1a1a1a", text: "和風", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "circle", originX: "center", originY: "center", left: 745, top: 300, radius: 54, fill: "#c0392b", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 745, top: 300, width: 100, fontSize: 44, fontFamily: "Shippori Mincho", fill: "#ffffff", text: "印", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 530, width: 700, fontSize: 24, fontFamily: "Zen Kaku Gothic New", fill: "#777777", charSpacing: 500, text: "JAPANESE STYLE", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "アプリアイコン", desc: "グラデーションの角丸にシンボル1文字", w: 512, h: 512, bg: "#ffffff",
+    pv: { text: "★", font: "Zen Kaku Gothic New", color: "#ffffff", bg: "linear-gradient(135deg,#0d99ff,#7b2ff7)" },
+    objects: [
+      { type: "rect", originX: "center", originY: "center", left: 256, top: 256, width: 452, height: 452, rx: 100, ry: 100, fill: { type: "linear", x1: 0, y1: 0, x2: 452, y2: 452, colorStops: [{ offset: 0, color: "#0d99ff" }, { offset: 1, color: "#7b2ff7" }] }, customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 256, top: 246, width: 300, fontSize: 190, fontFamily: "Zen Kaku Gothic New", fill: "#ffffff", text: "★", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "サムネ風", desc: "太い縁取り文字で目を引く動画サムネ", w: 1280, h: 720, bg: "#f5f5f5",
+    pv: { text: "衝撃！", font: "Dela Gothic One", color: "#ffe600", bg: "#f5f5f5" },
+    objects: [
+      { type: "rect", originX: "center", originY: "center", left: 640, top: 320, width: 940, height: 230, angle: -3, fill: "#e60012", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 640, top: 320, width: 1100, fontSize: 150, fontFamily: "Dela Gothic One", fill: "#ffe600", stroke: "#000000", strokeWidth: 16, paintFirst: "stroke", text: "衝撃！", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 640, top: 520, width: 900, fontSize: 44, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#111111", text: "見ないと損する", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "ロゴマーク横組み", desc: "丸マークと名前の横並びレイアウト", w: 1200, h: 800, bg: "#ffffff",
+    pv: { text: "D", font: "Zen Kaku Gothic New", color: "#ffffff", bg: "#0d99ff" },
+    objects: [
+      { type: "circle", originX: "center", originY: "center", left: 330, top: 400, radius: 90, fill: "#0d99ff", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 330, top: 400, width: 160, fontSize: 88, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#ffffff", text: "D", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 680, top: 372, width: 620, fontSize: 62, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#111111", text: "DOLDO WORKS", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 680, top: 445, width: 620, fontSize: 26, fontFamily: "Zen Kaku Gothic New", fill: "#888888", charSpacing: 300, text: "design & create", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "イベントポスター", desc: "縦型ポスター。下の3色ラインがアクセント", w: 800, h: 1000, bg: "#ffffff",
+    pv: { text: "EVENT", font: "Dela Gothic One", color: "#111111", bg: "#ffffff" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 210, width: 700, fontSize: 96, fontFamily: "Dela Gothic One", fill: "#111111", text: "EVENT", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 320, width: 700, fontSize: 40, fontFamily: "Zen Kaku Gothic New", fill: "#e60012", charSpacing: 400, text: "2026.12.25", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 470, width: 640, fontSize: 30, fontFamily: "Zen Kaku Gothic New", fill: "#444444", text: "ここにイベントの説明を入力します。場所や時間などの詳細を書きましょう。", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 400, top: 872, width: 800, height: 26, fill: "#e60012", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 400, top: 911, width: 800, height: 26, fill: "#0d99ff", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 400, top: 950, width: 800, height: 26, fill: "#ffd400", customType: "shape", customName: "図形" }
     ]
   }
 ];
 function renderTemplates(){
   document.getElementById("tplGrid").innerHTML = TEMPLATES.map((t, i) =>
     '<div class="card">' +
+      '<div class="thumb" style="background:' + t.pv.bg + '"><span style="font-family:\'' + t.pv.font + '\';color:' + t.pv.color + '">' + esc(t.pv.text) + '</span></div>' +
       '<div class="name">' + esc(t.name) + '</div>' +
       '<div class="desc">' + esc(t.desc) + '</div>' +
       '<div class="meta">' + t.w + ' × ' + t.h + '</div>' +
@@ -133,7 +228,7 @@ function renderTemplates(){
 }
 function createFromTemplate(i){
   const t = TEMPLATES[i];
-  const p = { id: "p" + Date.now().toString(36), name: t.name, updated: Date.now(), data: { json: { objects: t.objects }, width: t.w, height: t.h, bg: "#ffffff" }, thumb: null };
+  const p = { id: "p" + Date.now().toString(36), name: t.name, updated: Date.now(), data: { json: { objects: t.objects }, width: t.w, height: t.h, bg: t.bg || "#ffffff" }, thumb: null };
   projects.push(p); saveProjects();
   location.href = "edit.html?id=" + p.id;
 }
