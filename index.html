@@ -148,7 +148,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     <div class="rail-spacer"></div>
     <button class="rail-btn" id="installBtn" style="display:none" onclick="installApp()"><span class="ic">⬇</span><span class="lb">アプリ版</span></button>
     <button class="rail-btn" onclick="newProject()"><span class="ic">＋</span><span class="lb">新規</span></button>
-    <button class="rail-btn primary" onclick="openExport()"><span class="ic">↓</span><span class="lb">PNG出力</span></button>
+    <button class="rail-btn primary" onclick="openExport()"><span class="ic">↓</span><span class="lb">出力</span></button>
   </nav>
 
   <!-- ワークスペース -->
@@ -216,8 +216,16 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 <!-- PNG書き出しモーダル -->
 <div class="modal-bg" id="exportModal">
   <div class="modal">
-    <h2>PNGで書き出し</h2>
+    <h2>書き出し</h2>
     <p>ロゴを画像として保存します。倍率を上げると大きな画像になります。</p>
+    <div class="row"><span class="label">形式</span>
+      <select id="exportFormat" onchange="document.getElementById('exportScale').disabled = this.value==='svg'">
+        <option value="png" selected>PNG</option>
+        <option value="jpeg">JPG</option>
+        <option value="webp">WebP</option>
+        <option value="svg">SVG</option>
+      </select>
+    </div>
     <div class="row"><span class="label">倍率</span>
       <select id="exportScale">
         <option value="1">1倍（そのまま）</option>
@@ -250,6 +258,7 @@ function fontOptionsHTML(selected){return FONT_OPTIONS.map(f=>`<option value="${
 if(document.fonts&&document.fonts.load){FONT_OPTIONS.forEach(f=>{try{document.fonts.load('700 24px "'+f[0]+'"')}catch(e){}})}
 function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 /* ========= ツール ========= */
+canvas.on("path:created", function(e){ if(penType === "square" && e.path && e.path.stroke){ e.path.set({ strokeLineCap: "square", strokeLineJoin: "miter" }); canvas.renderAll(); } });
 function setTool(tool){
   currentTool = tool;
   document.querySelectorAll(".rail-btn[data-tool]").forEach(b=>b.classList.toggle("active", b.dataset.tool===tool));
@@ -352,14 +361,69 @@ function updateProperties(){
   html += commonPanel(obj);
   area.innerHTML = html;
 }
+function buildInkPath(points, radii){
+  const n = points.length;
+  if(n === 0) return null;
+  if(n === 1){ const p = points[0], r = Math.max(radii[0], 0.5); return "M " + (p.x - r) + " " + p.y + " a " + r + " " + r + " 0 1 0 " + (r * 2) + " 0 a " + r + " " + r + " 0 1 0 " + (-r * 2) + " 0 Z"; }
+  const left = [], right = [];
+  for(let i = 0; i < n; i++){
+    const p = points[i];
+    const pa = points[Math.max(0, i - 1)], pb = points[Math.min(n - 1, i + 1)];
+    let dx = pb.x - pa.x, dy = pb.y - pa.y;
+    const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+    const r = radii[i];
+    left.push({ x: p.x - dy * r, y: p.y + dx * r });
+    right.push({ x: p.x + dy * r, y: p.y - dx * r });
+  }
+  function smooth(pts, first){
+    let d = (first ? "M " : "L ") + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1);
+    for(let i = 1; i < pts.length - 1; i++){
+      const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      d += " Q " + pts[i].x.toFixed(1) + " " + pts[i].y.toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
+    }
+    const last = pts[pts.length - 1];
+    d += " L " + last.x.toFixed(1) + " " + last.y.toFixed(1);
+    return d;
+  }
+  return smooth(left, true) + " " + smooth(right.slice().reverse(), false) + " Z";
+}
+const InkBrush = fabric.util.createClass(fabric.BaseBrush, {
+  initialize: function(canvas){ this.callSuper("initialize", canvas); this.points = []; this.radii = []; this._last = null; },
+  _radiusFor: function(dist){ const max = this.width * 0.62; return Math.max(0.4, max * (10 / (10 + dist)) + 0.3); },
+  _stamp: function(p, r){ const ctx = this.canvas.contextTop; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); },
+  onMouseDown: function(pointer){ this.points = [pointer]; this.radii = [Math.min(1.2, this.width * 0.2)]; this._last = pointer; this._stamp(pointer, this.radii[0]); },
+  onMouseMove: function(pointer){
+    if(!this._last) return;
+    const dist = Math.hypot(pointer.x - this._last.x, pointer.y - this._last.y);
+    if(dist < 2.5) return;
+    const r = this._radiusFor(dist);
+    const ctx = this.canvas.contextTop;
+    ctx.strokeStyle = this.color; ctx.lineWidth = r * 2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(this._last.x, this._last.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+    this._stamp(pointer, r);
+    this.points.push(pointer); this.radii.push(r); this._last = pointer;
+  },
+  onMouseUp: function(){
+    const d = buildInkPath(this.points, this.radii);
+    this.canvas.clearContext(this.canvas.contextTop);
+    this.points = []; this.radii = []; this._last = null;
+    if(!d) return;
+    const path = new fabric.Path(d, { fill: this.color, stroke: null, strokeWidth: 0, fillRule: "nonzero" });
+    path.customType = "path";
+    this.canvas.add(path);
+    this.canvas.fire("path:created", { path: path });
+  }
+});
 let penType="pen",penWidth=5,penColor="#111111";
 function hexToRgba(hex,a){const n=parseInt(hex.slice(1),16);return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"}
-function applyPenBrush(){if(!canvas)return;let b;if(penType==="spray"){b=new fabric.SprayBrush(canvas);b.density=25}else if(penType==="circle"){b=new fabric.CircleBrush(canvas)}else{b=new fabric.PencilBrush(canvas)}b.width=penWidth;b.color=penType==="marker"?hexToRgba(penColor,0.4):penColor;canvas.freeDrawingBrush=b}
+function applyPenBrush(){if(!canvas)return;let b;if(penType==="spray"){b=new fabric.SprayBrush(canvas);b.density=25}else if(penType==="circle"){b=new fabric.CircleBrush(canvas)}else if(penType==="fude"){b=new InkBrush(canvas)}else{b=new fabric.PencilBrush(canvas)}b.width=penWidth;b.color=penType==="marker"?hexToRgba(penColor,0.4):penColor;canvas.freeDrawingBrush=b}
 function setPenType(t){penType=t;applyPenBrush();updateProperties()}
 function penPanel(){
   return `<div class="sec-title">ペン</div>
-  <div class="row"><span class="label">種類</span><div class="btn-row" style="flex:1">
+  <div class="row"><span class="label">種類</span><div class="btn-grid" style="flex:1">
     <button class="btn ${penType==="pen"?"on":""}" onclick="setPenType('pen')">ペン</button>
+    <button class="btn ${penType==="fude"?"on":""}" onclick="setPenType('fude')">筆</button>
+    <button class="btn ${penType==="square"?"on":""}" onclick="setPenType('square')">四角</button>
     <button class="btn ${penType==="marker"?"on":""}" onclick="setPenType('marker')">マーカー</button>
     <button class="btn ${penType==="spray"?"on":""}" onclick="setPenType('spray')">スプレー</button>
     <button class="btn ${penType==="circle"?"on":""}" onclick="setPenType('circle')">サークル</button>
@@ -658,6 +722,21 @@ function applyZoom(){
   document.getElementById("zoomValue").textContent = Math.round(zoom*100)+"%";
 }
 function changeZoom(d){ zoom += d; zoom = Math.max(0.1, Math.min(3, zoom)); applyZoom(); }
+document.getElementById("canvasArea").addEventListener("wheel", function(e){
+  if(e.target.closest(".zoom-pill")) return;
+  e.preventDefault();
+  const area = this, wrap = document.getElementById("canvasWrap");
+  const before = wrap.getBoundingClientRect();
+  if(!before.width) return;
+  const px = (e.clientX - before.left) / before.width;
+  const py = (e.clientY - before.top) / before.height;
+  const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+  zoom = Math.max(0.1, Math.min(3, Math.round(zoom * factor * 100) / 100));
+  applyZoom();
+  const after = wrap.getBoundingClientRect();
+  area.scrollLeft += (after.left + px * after.width) - e.clientX;
+  area.scrollTop += (after.top + py * after.height) - e.clientY;
+}, { passive: false });
 function fitZoom(){
   const area = document.getElementById("canvasArea"); if(!area) return;
   zoom = Math.max(0.1, Math.min((area.clientWidth-56)/canvasWidth, (area.clientHeight-56)/canvasHeight, 1.5));
@@ -676,6 +755,7 @@ function openExport(){ document.getElementById("exportModal").classList.add("ope
 function closeExport(){ document.getElementById("exportModal").classList.remove("open"); }
 document.getElementById("exportModal").addEventListener("click", function(e){ if(e.target===this) closeExport(); });
 function downloadPNG(){
+  const format = document.getElementById("exportFormat").value;
   const scale = Number(document.getElementById("exportScale").value)||2;
   const transparent = document.getElementById("transparentBg").checked;
   const oldZoom = zoom;
@@ -683,10 +763,18 @@ function downloadPNG(){
   canvas.discardActiveObject(); canvas.renderAll();
   const oldBg = canvas.backgroundColor;
   if(transparent) canvas.backgroundColor = null;
-  const url = canvas.toDataURL({ format:"png", multiplier: scale });
+  let url, name;
+  if(format === "svg"){
+    const blob = new Blob([canvas.toSVG()], { type: "image/svg+xml" });
+    url = URL.createObjectURL(blob); name = "logo.svg";
+  } else {
+    url = canvas.toDataURL({ format: format, multiplier: scale });
+    name = "logo." + (format === "jpeg" ? "jpg" : format);
+  }
   canvas.backgroundColor = oldBg;
   zoom = oldZoom; applyZoom(); canvas.renderAll();
-  const a = document.createElement("a"); a.href = url; a.download = "logo.png"; a.click();
+  const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+  if(format === "svg") setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   closeExport();
 }
 /* ========= 右クリックメニュー ========= */
