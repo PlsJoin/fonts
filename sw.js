@@ -1,4 +1,4 @@
-const CACHE = "logo-maker-v8";
+const CACHE = "logo-maker-v9";
 const RUNTIME = "logo-maker-runtime";
 const FILES = ["./", "./index.html", "./edit.html", "./fabric.min.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon.svg"];
 

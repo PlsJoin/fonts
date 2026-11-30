@@ -28,6 +28,10 @@
   .btn.danger:hover{background:#3a1d1d;color:#ff5c5c}
   .empty{color:#9c9ca6;font-size:13px;padding:26px 0;text-align:center}
   .note{color:#9c9ca6;font-size:11px;margin-top:22px}
+  .sec{font-size:13px;font-weight:700;letter-spacing:.05em;margin:24px 0 10px}
+  .sec:first-child{margin-top:0}
+  .desc{font-size:11px;color:#9c9ca6;line-height:1.5}
+  .sizes{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -36,6 +40,16 @@
   <button class="btn primary" onclick="createProject()">＋ 新規プロジェクト</button>
 </header>
 <main>
+  <div class="sec">テンプレートから作る</div>
+  <div class="grid" id="tplGrid"></div>
+  <div class="sec">サイズを選んで作る</div>
+  <div class="sizes">
+    <button class="btn" onclick="createWithSize(1200, 800)">標準 1200×800</button>
+    <button class="btn" onclick="createWithSize(1080, 1080)">正方形 1080×1080</button>
+    <button class="btn" onclick="createWithSize(1920, 1080)">横長 1920×1080</button>
+    <button class="btn" onclick="createWithSize(512, 512)">アイコン 512×512</button>
+  </div>
+  <div class="sec">プロジェクト</div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="emptyMsg" style="display:none">まだプロジェクトがありません。「新規プロジェクト」から始めましょう。</p>
   <p class="note">作品はこのブラウザの中に保存されます。ブラウザを変えると作品は引き継がれません。</p>
@@ -82,6 +96,52 @@ function render(){
   }).join("");
 }
 function openProject(id){ location.href = "edit.html?id=" + id; }
+const TEMPLATES = [
+  {
+    name: "テキストロゴ", desc: "太字テキストだけの、シンプルで強いロゴ", w: 1200, h: 800,
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 400, width: 900, fontSize: 130, fontFamily: "Dela Gothic One", fill: "#111111", text: "LOGO", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "丸バッジ", desc: "丸いバッジ型。アイコンやプロフィール画像に", w: 800, h: 800,
+    objects: [
+      { type: "circle", originX: "center", originY: "center", left: 400, top: 400, radius: 250, fill: "#111111", customType: "shape", customName: "図形" },
+      { type: "circle", originX: "center", originY: "center", left: 400, top: 400, radius: 214, fill: "transparent", stroke: "#ffffff", strokeWidth: 4, customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 385, width: 380, fontSize: 62, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#ffffff", text: "BADGE", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 455, width: 380, fontSize: 30, fontFamily: "Zen Kaku Gothic New", fill: "#ffffff", text: "★ ★ ★", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "枠つきタイトル", desc: "枠と見出しのセット。告知画像やサムネの土台に", w: 1200, h: 800,
+    objects: [
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 400, width: 920, height: 520, fill: "transparent", stroke: "#111111", strokeWidth: 6, customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 370, width: 820, fontSize: 84, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#111111", text: "タイトル", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 465, width: 820, fontSize: 32, fontFamily: "Zen Kaku Gothic New", fill: "#666666", text: "サブタイトルをここに入力", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  }
+];
+function renderTemplates(){
+  document.getElementById("tplGrid").innerHTML = TEMPLATES.map((t, i) =>
+    '<div class="card">' +
+      '<div class="name">' + esc(t.name) + '</div>' +
+      '<div class="desc">' + esc(t.desc) + '</div>' +
+      '<div class="meta">' + t.w + ' × ' + t.h + '</div>' +
+      '<div class="actions"><button class="btn primary" onclick="createFromTemplate(' + i + ')">これで作る</button></div>' +
+    '</div>'
+  ).join("");
+}
+function createFromTemplate(i){
+  const t = TEMPLATES[i];
+  const p = { id: "p" + Date.now().toString(36), name: t.name, updated: Date.now(), data: { json: { objects: t.objects }, width: t.w, height: t.h, bg: "#ffffff" }, thumb: null };
+  projects.push(p); saveProjects();
+  location.href = "edit.html?id=" + p.id;
+}
+function createWithSize(w, h){
+  const p = { id: "p" + Date.now().toString(36), name: "無題のプロジェクト", updated: Date.now(), data: { json: { objects: [] }, width: w, height: h, bg: "#ffffff" }, thumb: null };
+  projects.push(p); saveProjects();
+  location.href = "edit.html?id=" + p.id;
+}
 function createProject(){
   const p = { id: "p" + Date.now().toString(36), name: "無題のプロジェクト", updated: Date.now(), data: null, thumb: null };
   projects.push(p); saveProjects();
@@ -107,6 +167,7 @@ function deleteProject(id){
   saveProjects(); render();
 }
 render();
+renderTemplates();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>

@@ -137,13 +137,12 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   <!-- 左レール -->
   <nav class="rail">
     <div class="rail-brand">★</div>
-    <button class="rail-btn" onclick="goHome()"><span class="ic">⌂</span><span class="lb">ホーム</span></button>
     <button class="rail-btn active" data-tool="select" onclick="setTool('select')"><span class="ic">↖</span><span class="lb">選択</span></button>
+    <button class="rail-btn" data-tool="pan" onclick="setTool('pan')"><span class="ic">✥</span><span class="lb">移動</span></button>
     <button class="rail-btn" data-tool="text" onclick="quickAddText()"><span class="ic">T</span><span class="lb">文字</span></button>
     <button class="rail-btn" data-tool="shape" id="shapeToolBtn" onclick="toggleShapePicker(event)"><span class="ic">◆</span><span class="lb">図形</span></button>
     <button class="rail-btn" data-tool="image" onclick="pickImage()"><span class="ic">▦</span><span class="lb">画像</span></button>
     <button class="rail-btn" data-tool="pen" onclick="setTool('pen')"><span class="ic">✎</span><span class="lb">ペン</span></button>
-    <button class="rail-btn" data-tool="pan" onclick="setTool('pan')"><span class="ic">✥</span><span class="lb">移動</span></button>
     <div class="rail-sep"></div>
     <button class="rail-btn" id="undoBtn" onclick="undo()"><span class="ic">↶</span><span class="lb">戻す</span></button>
     <button class="rail-btn" id="redoBtn" onclick="redo()"><span class="ic">↷</span><span class="lb">進む</span></button>
@@ -151,6 +150,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     <button class="rail-btn danger" onclick="deleteObject()"><span class="ic">✕</span><span class="lb">削除</span></button>
     <div class="rail-spacer"></div>
     <button class="rail-btn" id="installBtn" style="display:none" onclick="installApp()"><span class="ic">⬇</span><span class="lb">アプリ版</span></button>
+    <button class="rail-btn" onclick="goHome()"><span class="ic">⌂</span><span class="lb">ホーム</span></button>
     <button class="rail-btn" onclick="newProject()"><span class="ic">＋</span><span class="lb">新規</span></button>
     <button class="rail-btn primary" onclick="openExport()"><span class="ic">↓</span><span class="lb">出力</span></button>
   </nav>
@@ -777,7 +777,8 @@ function applyZoom(){
   document.getElementById("zoomValue").textContent = Math.round(zoom*100)+"%";
 }
 function changeZoom(d){ zoom += d; zoom = Math.max(0.1, Math.min(3, zoom)); applyZoom(); }
-let spacePan = false, dragPan = null;
+let spacePan = false, dragPan = null, panX = 0, panY = 0;
+function applyPan(){ const w = document.getElementById("canvasWrap"); if(w) w.style.transform = "translate(" + panX + "px," + panY + "px)"; }
 function setPanCapture(on){
   const w = document.getElementById("canvasWrap"); if(w) w.style.pointerEvents = on ? "none" : "";
   const a = document.getElementById("canvasArea"); if(a) a.style.cursor = on ? "grab" : "";
@@ -798,13 +799,14 @@ const panArea = document.getElementById("canvasArea");
 panArea.addEventListener("pointerdown", function(e){
   if(currentTool !== "pan" && !spacePan) return;
   if(e.target.closest(".zoom-pill")) return;
-  dragPan = { x: e.clientX, y: e.clientY, sl: panArea.scrollLeft, st: panArea.scrollTop };
+  dragPan = { x: e.clientX, y: e.clientY, px: panX, py: panY };
   panArea.style.cursor = "grabbing";
 });
 panArea.addEventListener("pointermove", function(e){
   if(!dragPan) return;
-  panArea.scrollLeft = dragPan.sl - (e.clientX - dragPan.x);
-  panArea.scrollTop = dragPan.st - (e.clientY - dragPan.y);
+  panX = dragPan.px + (e.clientX - dragPan.x);
+  panY = dragPan.py + (e.clientY - dragPan.y);
+  applyPan();
 });
 window.addEventListener("pointerup", function(){
   if(dragPan){ dragPan = null; panArea.style.cursor = (currentTool === "pan" || spacePan) ? "grab" : ""; }
@@ -821,12 +823,14 @@ document.getElementById("canvasArea").addEventListener("wheel", function(e){
   zoom = Math.max(0.1, Math.min(3, Math.round(zoom * factor * 100) / 100));
   applyZoom();
   const after = wrap.getBoundingClientRect();
-  area.scrollLeft += (after.left + px * after.width) - e.clientX;
-  area.scrollTop += (after.top + py * after.height) - e.clientY;
+  panX -= (after.left + px * after.width) - e.clientX;
+  panY -= (after.top + py * after.height) - e.clientY;
+  applyPan();
 }, { passive: false });
 function fitZoom(){
   const area = document.getElementById("canvasArea"); if(!area) return;
   zoom = Math.max(0.1, Math.min((area.clientWidth-56)/canvasWidth, (area.clientHeight-56)/canvasHeight, 1.5));
+  panX = 0; panY = 0; applyPan(); area.scrollLeft = 0; area.scrollTop = 0;
   applyZoom();
 }
 function setCanvasBg(v){ canvas.setBackgroundColor(v, canvas.renderAll.bind(canvas)); saveProject(); }
