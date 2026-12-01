@@ -379,7 +379,7 @@ function getActive(){return canvas.getActiveObject()}
 function isTextObj(o){return o && (o.type==="i-text" || o.type==="text" || o.type==="textbox" || o.customType==="text")}
 function isShapeObj(o){return o && !isTextObj(o) && o.type!=="image" && o.type!=="path" && o.type!=="group" && o.type!=="activeSelection"}
 function fillValue(o){if(!o) return "#000000"; if(typeof o.fill==="string") return o.fill; if(o.fill && o.fill.colorStops && o.fill.colorStops[0]) return o.fill.colorStops[0].color; return "#000000"}
-function updateUI(){window.__uiCount=(window.__uiCount||0)+1;updateProperties();updateLayers();updateUndoBtns()}
+function updateUI(){updateProperties();updateLayers();updateUndoBtns()}
 function updateProperties(){
   try{ updatePropertiesInner(); }
   catch(e){
@@ -391,6 +391,7 @@ function updatePropertiesInner(){
   const area = document.getElementById("properties");
   const obj = getActive();
   area.dataset.built = obj ? (obj.type || "?") : "none";
+  if(obj){ const rb = document.getElementById("rightbar"); if(rb) rb.classList.add("open"); }
   if(currentTool==="pen" && !obj){ area.innerHTML = penPanel(); return; }
   if(!obj){
     area.innerHTML = `<div class="sec-title">追加する</div>
@@ -1239,8 +1240,6 @@ let lastActiveObj = undefined;
 setInterval(function(){
   const o = canvas.getActiveObject() || null;
   document.body.dataset.act = o ? (o.type || "?") : "none";
-  const pel = document.getElementById("properties");
-  document.title = "Inc Edit [" + (o ? (o.type || "?") : "none") + "/" + ((pel && pel.dataset.built) || "?") + "/" + (window.__uiCount || 0) + "]";
   if(o !== lastActiveObj){ lastActiveObj = o; updateUI(); }
 }, 350);
 window.addEventListener("pointerup", function(e){
