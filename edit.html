@@ -274,7 +274,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 const canvas = new fabric.Canvas("canvas", { preserveObjectStacking: true, backgroundColor: "#ffffff", selectionColor: "rgba(13,153,255,0.12)", selectionBorderColor: "#0d99ff", selectionLineWidth: 1 });
 fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#0d99ff", cornerSize: 9, cornerStyle: "rect", borderColor: "#0d99ff", borderScaleFactor: 1.4, padding: 0 });
 fabric.Object.prototype.customType = "";
-const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale","strokeImageSrc"];
+const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale","strokeImageSrc","fillGradOn","fillGradColors","fillBaseColor"];
 let canvasWidth = 1200, canvasHeight = 800;
 canvas.setWidth(canvasWidth); canvas.setHeight(canvasHeight);
 let currentTool = "select", currentShape = "rect", clipboard = null, copiedStyleSource = null;
@@ -359,7 +359,7 @@ function loadImageFile(file, cx, cy){
   reader.onload = function(){
     const img = new Image();
     img.onload = function(){
-      const MAX = 1600; let w = img.width, h = img.height;
+      const MAX = 2400; let w = img.width, h = img.height;
       if(Math.max(w,h) > MAX){ const s = MAX/Math.max(w,h); w = Math.round(w*s); h = Math.round(h*s); }
       const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
       tmp.getContext("2d").drawImage(img, 0, 0, w, h);
@@ -561,32 +561,32 @@ function fillPanel(o){
   const imgMode = o.fillImageMode || "cover";
   let gradColors = ["#ff5a76","#ffb020"];
   if(isGrad && o.fill.colorStops && o.fill.colorStops.length>=2) gradColors = [o.fill.colorStops[0].color, o.fill.colorStops[1].color];
-  let html = `<div class="row"><span class="label">塗り</span><div class="seg">
-    <button class="${!isGrad && !isImg?"on":""}" onclick="setFillMode('solid')">単色</button>
-    <button class="${isGrad?"on":""}" onclick="setFillMode('gradient')">グラデ</button>
-    <button class="${isImg?"on":""}" onclick="setFillMode('image')">画像</button>
-  </div></div>`;
+  if(o.fillGradColors && o.fillGradColors.length>=2) gradColors = o.fillGradColors;
+  const gradOn = !!o.fillGradOn || isGrad;
+  let html = "";
   if(isImg){
     html += `<div class="gradient-preview" style="background-image:url('${o.fillImageSrc}');background-size:cover;background-position:center"></div>
     <div class="row"><button class="btn" style="flex:1" onclick="pickFillImage()">画像を選び直す</button></div>
-    <div class="row"><span class="label">敷き方</span><div class="seg">
-      <button class="${imgMode==="cover"?"on":""}" onclick="setFillImageMode('cover')">全体</button>
-      <button class="${imgMode==="repeat"?"on":""}" onclick="setFillImageMode('repeat')">繰り返し</button>
+    <div class="row"><span class="label">敷き方</span><div class="btn-row" style="flex:1">
+      <button class="btn ${imgMode==="cover"?"on":""}" onclick="setFillImageMode('cover')">全体</button>
+      <button class="btn ${imgMode==="repeat"?"on":""}" onclick="setFillImageMode('repeat')">繰り返し</button>
     </div></div>`;
     if(imgMode==="repeat") html += `<div class="row"><span class="label">大きさ</span><input type="range" min="20" max="300" value="${Math.round((o.fillImageScale||1)*100)}" oninput="setFillImageScale(this.value)"><input class="num" type="number" value="${Math.round((o.fillImageScale||1)*100)}" onchange="setFillImageScale(this.value)"></div>`;
     html += `<p class="hint" style="margin:6px 0 0">画像は縮小して保存されます。</p>`;
-  } else if(!isGrad){
+  } else if(!gradOn){
     html += `<div class="row"><span class="label">色</span><input type="color" value="${fillValue(o)}" onchange="setFill(this.value)"></div>`;
   } else {
     const preview = `background:linear-gradient(${gradientMode==="radial"?"circle":"to right"},${gradColors[0]},${gradColors[1]})`;
     html += `<div class="gradient-preview" style="${preview}"></div>
     <div class="row"><span class="label">色 1</span><input type="color" value="${gradColors[0]}" onchange="setGradientColor(0,this.value)"><span class="label" style="width:auto">色 2</span><input type="color" value="${gradColors[1]}" onchange="setGradientColor(1,this.value)"></div>
-    <div class="row"><span class="label">向き</span><div class="seg">
-      <button class="${gradientMode==="vertical"?"on":""}" onclick="setGradientMode('vertical')">縦</button>
-      <button class="${gradientMode==="horizontal"?"on":""}" onclick="setGradientMode('horizontal')">横</button>
-      <button class="${gradientMode==="radial"?"on":""}" onclick="setGradientMode('radial')">円</button>
+    <div class="row"><span class="label">向き</span><div class="btn-row" style="flex:1">
+      <button class="btn ${gradientMode==="vertical"?"on":""}" onclick="setGradientMode('vertical')">縦</button>
+      <button class="btn ${gradientMode==="horizontal"?"on":""}" onclick="setGradientMode('horizontal')">横</button>
+      <button class="btn ${gradientMode==="radial"?"on":""}" onclick="setGradientMode('radial')">円</button>
     </div></div>`;
   }
+  html += `<div class="row"><span class="label">グラデ</span><input type="checkbox" ${gradOn?"checked":""} onchange="toggleGradient(this.checked)" style="width:18px;height:18px;accent-color:var(--accent)"></div>
+  <div class="row"><span class="label">画像</span><input type="checkbox" ${isImg?"checked":""} onchange="toggleImageFill(this.checked)" style="width:18px;height:18px;accent-color:var(--accent)"></div>`;
   return html;
 }
 function shadowPanel(o){
@@ -626,7 +626,33 @@ function setLineHeight(v){const o=getActive();if(!o)return;o.set("lineHeight",Nu
 function toggleBold(){const o=getActive();if(!o)return;const bold=o.fontWeight==="bold"||Number(o.fontWeight)>=700;o.set("fontWeight",bold?"normal":"bold");refresh(o);saveHistory();updateProperties()}
 function toggleItalic(){const o=getActive();if(!o)return;o.set("fontStyle",o.fontStyle==="italic"?"normal":"italic");refresh(o);saveHistory();updateProperties()}
 function toggleUnderline(){const o=getActive();if(!o)return;o.set("underline",!o.underline);refresh(o);saveHistory();updateProperties()}
-function setFill(v){const o=getActive();if(!o)return;o.set("fill",v);refresh(o);saveHistory()}
+function setFill(v){const o=getActive();if(!o)return;o.set("fillBaseColor",v);o.set("fill",v);refresh(o);saveHistory()}
+function toggleGradient(on){
+  const o = getActive(); if(!o) return;
+  o.set("fillGradOn", !!on);
+  if(on){
+    const c = (o.fillGradColors && o.fillGradColors.length>=2) ? o.fillGradColors : currentGradColors(o);
+    o.set("fillGradColors", c);
+    if(!o.fillImageSrc) applyGradient(o, c);
+  } else {
+    if(!o.fillImageSrc) o.set("fill", o.fillBaseColor || fillValue(o));
+  }
+  refresh(o); saveHistory(); updateProperties();
+}
+function toggleImageFill(on){
+  const o = getActive(); if(!o) return;
+  if(on){
+    o.set("fillBaseColor", fillValue(o));
+    if(o.fill && o.fill.colorStops) o.set("fillGradColors", currentGradColors(o));
+    if(o.fillImageSrc){ applyImageFill(o); refresh(o); saveHistory(); updateProperties(); }
+    else pickFillImage();
+    return;
+  }
+  o.set("fillImageSrc", null);
+  if(o.fillGradOn) applyGradient(o, (o.fillGradColors && o.fillGradColors.length>=2) ? o.fillGradColors : [o.fillBaseColor || "#000000", "#ffb020"]);
+  else o.set("fill", o.fillBaseColor || "#000000");
+  refresh(o); saveHistory(); updateProperties();
+}
 function setFillMode(mode){
   const o=getActive();if(!o)return;
   if(mode==="image"){
@@ -659,7 +685,7 @@ function setImagePattern(o, img){
     pat.patternTransform = [s, 0, 0, s, (w - img.width * s) / 2, (h - img.height * s) / 2];
   } else {
     const s = o.fillImageScale || 1;
-    pat.patternTransform = [s, 0, 0, s, 0, 0];
+    pat.patternTransform = [s, 0, 0, s, (w - img.width * s) / 2, (h - img.height * s) / 2];
   }
   o.set("fill", pat);
   o.dirty = true;
@@ -692,7 +718,7 @@ document.getElementById("strokeImageInput").addEventListener("change", function(
   reader.onload = function(){
     const img = new Image();
     img.onload = function(){
-      const MAX = 1600; let w = img.width, h = img.height;
+      const MAX = 2400; let w = img.width, h = img.height;
       if(Math.max(w, h) > MAX){ const s = MAX / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
       const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
       tmp.getContext("2d").drawImage(img, 0, 0, w, h);
@@ -715,7 +741,7 @@ document.getElementById("fillImageInput").addEventListener("change", function(){
   reader.onload = function(){
     const img = new Image();
     img.onload = function(){
-      const MAX = 1600; let w = img.width, h = img.height;
+      const MAX = 2400; let w = img.width, h = img.height;
       if(Math.max(w, h) > MAX){ const s = MAX / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
       const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
       tmp.getContext("2d").drawImage(img, 0, 0, w, h);
@@ -737,8 +763,8 @@ function applyGradient(o, colors){
   o.set("fill", grad);
 }
 function currentGradColors(o){ if(o.fill && o.fill.colorStops && o.fill.colorStops.length>=2) return [o.fill.colorStops[0].color, o.fill.colorStops[1].color]; return [fillValue(o),"#ffb020"]; }
-function setGradientColor(idx, v){const o=getActive();if(!o)return;const c=currentGradColors(o);c[idx]=v;applyGradient(o,c);refresh(o);saveHistory();updateProperties()}
-function setGradientMode(m){gradientMode=m;const o=getActive();if(!o)return;applyGradient(o,currentGradColors(o));refresh(o);saveHistory();updateProperties()}
+function setGradientColor(idx, v){const o=getActive();if(!o)return;const c=currentGradColors(o);c[idx]=v;o.set("fillGradOn",true);o.set("fillGradColors",c);applyGradient(o,c);refresh(o);saveHistory();updateProperties()}
+function setGradientMode(m){gradientMode=m;const o=getActive();if(!o)return;const c=currentGradColors(o);o.set("fillGradOn",true);o.set("fillGradColors",c);applyGradient(o,c);refresh(o);saveHistory();updateProperties()}
 function setStrokeColor(v){const o=getActive();if(!o)return;if(isTextObj(o))o.set("paintFirst","stroke");o.set("strokeImageSrc",null);o.set("stroke",v);if(!o.strokeWidth)o.set("strokeWidth",1);refresh(o);saveHistory();updateProperties()}
 function setStrokeWidth(v){const o=getActive();if(!o)return;if(isTextObj(o))o.set("paintFirst","stroke");if((o.stroke===undefined||o.stroke===null)&&Number(v)>0)o.set("stroke","#000000");o.set("strokeWidth",Number(v));refresh(o);saveHistory()}
 function setStrokeJoinLevel(v){const o=getActive();if(!o)return;const names=["round","bevel","miter"],labels=["丸く","ななめ","カクカク"];o.set("strokeLineJoin",names[Number(v)]);const lb=document.getElementById("joinLabel");if(lb)lb.textContent=labels[Number(v)];refresh(o);saveHistory()}
