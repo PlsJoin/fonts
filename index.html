@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ロゴメーカー</title>
+<title>インクエディタ Inc Edit</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script src="fabric.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@400;700&family=Kaisei+HarunoUmi:wght@400;700&family=Kaisei+Tokumin:wght@400;700;800&family=Klee+One:wght@400;600&family=Kosugi&family=Kosugi+Maru&family=M+PLUS+1p:wght@400;500;700;800;900&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;500;700;900&family=New+Tegomin&family=Nikukyu&family=Potta+One&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Sawarabi+Gothic&family=Sawarabi+Mincho&family=Shippori+Mincho:wght@400;500;700;800&family=Stick&family=Train+One&family=Yusei+Magic&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Antique&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Hina+Mincho&family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
@@ -37,11 +38,12 @@
   .tpl-row .card{min-width:228px;max-width:228px;scroll-snap-align:start}
   .tpl-row .thumb{font-size:20px;font-weight:700;padding:6px;text-align:center}
   .tpl-row .thumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tpl-row .thumb img{object-fit:contain}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span>★</span> ロゴメーカー</div>
+  <div class="brand"><span>✒</span> Inc Edit <span style="color:#9c9ca6;font-size:12px;font-weight:600">インクエディタ</span></div>
   <button class="btn primary" onclick="createProject()">＋ 新規プロジェクト</button>
 </header>
 <main>
@@ -117,8 +119,9 @@ const TEMPLATES = [
     objects: [
       { type: "circle", originX: "center", originY: "center", left: 400, top: 400, radius: 250, fill: "#111111", customType: "shape", customName: "図形" },
       { type: "circle", originX: "center", originY: "center", left: 400, top: 400, radius: 214, fill: "transparent", stroke: "#ffffff", strokeWidth: 4, customType: "shape", customName: "図形" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 385, width: 380, fontSize: 62, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#ffffff", text: "BADGE", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 455, width: 380, fontSize: 30, fontFamily: "Zen Kaku Gothic New", fill: "#ffffff", text: "★ ★ ★", textAlign: "center", customType: "text", customName: "テキスト" }
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 368, width: 380, fontSize: 62, fontFamily: "Zen Kaku Gothic New", fontWeight: "bold", fill: "#ffffff", text: "BADGE", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 400, top: 424, width: 120, height: 3, fill: "#ffffff", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 458, width: 380, fontSize: 24, fontFamily: "Zen Kaku Gothic New", fill: "#bbbbbb", charSpacing: 300, text: "EST. 2026", textAlign: "center", customType: "text", customName: "テキスト" }
     ]
   },
   {
@@ -135,7 +138,7 @@ const TEMPLATES = [
     pv: { text: "NEON", font: "Dela Gothic One", color: "#00e5ff", bg: "#101014" },
     objects: [
       { type: "textbox", originX: "center", originY: "center", left: 600, top: 370, width: 900, fontSize: 150, fontFamily: "Dela Gothic One", fill: "#00e5ff", shadow: { color: "#00e5ff", blur: 38, offsetX: 0, offsetY: 0 }, text: "NEON", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 600, top: 500, width: 700, fontSize: 34, fontFamily: "Zen Kaku Gothic New", fill: "#ff4fd8", charSpacing: 400, shadow: { color: "#ff4fd8", blur: 24, offsetX: 0, offsetY: 0 }, text: "ナイトモード", textAlign: "center", customType: "text", customName: "テキスト" }
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 500, width: 700, fontSize: 34, fontFamily: "Zen Kaku Gothic New", fill: "#c7d5e0", charSpacing: 400, text: "ナイトモード", textAlign: "center", customType: "text", customName: "テキスト" }
     ]
   },
   {
@@ -176,10 +179,10 @@ const TEMPLATES = [
     ]
   },
   {
-    name: "アプリアイコン", desc: "グラデーションの角丸にシンボル1文字", w: 512, h: 512, bg: "#ffffff",
-    pv: { text: "★", font: "Zen Kaku Gothic New", color: "#ffffff", bg: "linear-gradient(135deg,#0d99ff,#7b2ff7)" },
+    name: "アプリアイコン", desc: "角丸の四角にシンボル1文字", w: 512, h: 512, bg: "#ffffff",
+    pv: { text: "★", font: "Zen Kaku Gothic New", color: "#ffffff", bg: "#0d99ff" },
     objects: [
-      { type: "rect", originX: "center", originY: "center", left: 256, top: 256, width: 452, height: 452, rx: 100, ry: 100, fill: { type: "linear", x1: 0, y1: 0, x2: 452, y2: 452, colorStops: [{ offset: 0, color: "#0d99ff" }, { offset: 1, color: "#7b2ff7" }] }, customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 256, top: 256, width: 452, height: 452, rx: 100, ry: 100, fill: "#0d99ff", customType: "shape", customName: "図形" },
       { type: "textbox", originX: "center", originY: "center", left: 256, top: 246, width: 300, fontSize: 190, fontFamily: "Zen Kaku Gothic New", fill: "#ffffff", text: "★", textAlign: "center", customType: "text", customName: "テキスト" }
     ]
   },
@@ -210,21 +213,41 @@ const TEMPLATES = [
       { type: "textbox", originX: "center", originY: "center", left: 400, top: 320, width: 700, fontSize: 40, fontFamily: "Zen Kaku Gothic New", fill: "#e60012", charSpacing: 400, text: "2026.12.25", textAlign: "center", customType: "text", customName: "テキスト" },
       { type: "textbox", originX: "center", originY: "center", left: 400, top: 470, width: 640, fontSize: 30, fontFamily: "Zen Kaku Gothic New", fill: "#444444", text: "ここにイベントの説明を入力します。場所や時間などの詳細を書きましょう。", textAlign: "center", customType: "text", customName: "テキスト" },
       { type: "rect", originX: "center", originY: "center", left: 400, top: 872, width: 800, height: 26, fill: "#e60012", customType: "shape", customName: "図形" },
-      { type: "rect", originX: "center", originY: "center", left: 400, top: 911, width: 800, height: 26, fill: "#0d99ff", customType: "shape", customName: "図形" },
-      { type: "rect", originX: "center", originY: "center", left: 400, top: 950, width: 800, height: 26, fill: "#ffd400", customType: "shape", customName: "図形" }
+      { type: "rect", originX: "center", originY: "center", left: 400, top: 911, width: 800, height: 26, fill: "#26262c", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 400, top: 950, width: 800, height: 26, fill: "#d8d8d8", customType: "shape", customName: "図形" }
     ]
   }
 ];
 function renderTemplates(){
   document.getElementById("tplGrid").innerHTML = TEMPLATES.map((t, i) =>
     '<div class="card">' +
-      '<div class="thumb" style="background:' + t.pv.bg + '"><span style="font-family:\'' + t.pv.font + '\';color:' + t.pv.color + '">' + esc(t.pv.text) + '</span></div>' +
+      '<div class="thumb" id="tplThumb' + i + '" style="background:' + t.bg + '"><span style="font-family:\'' + t.pv.font + '\';color:' + t.pv.color + '">' + esc(t.pv.text) + '</span></div>' +
       '<div class="name">' + esc(t.name) + '</div>' +
       '<div class="desc">' + esc(t.desc) + '</div>' +
       '<div class="meta">' + t.w + ' × ' + t.h + '</div>' +
       '<div class="actions"><button class="btn primary" onclick="createFromTemplate(' + i + ')">これで作る</button></div>' +
     '</div>'
   ).join("");
+}
+function renderTemplateThumbs(){
+  if(typeof fabric === "undefined") return;
+  TEMPLATES.forEach((t, i) => {
+    try{
+      const el = document.createElement("canvas");
+      const fc = new fabric.Canvas(el, { enableRetinaScaling: false });
+      fc.setWidth(t.w); fc.setHeight(t.h);
+      fc.setBackgroundColor(t.bg || "#ffffff");
+      fc.loadFromJSON({ objects: t.objects }, function(){
+        try{
+          fc.renderAll();
+          const url = fc.toDataURL({ format: "png", multiplier: Math.min(1, 460 / t.w) });
+          const box = document.getElementById("tplThumb" + i);
+          if(box) box.innerHTML = '<img src="' + url + '" alt="">';
+        }catch(e){}
+        try{ fc.dispose(); }catch(e){}
+      });
+    }catch(e){}
+  });
 }
 function createFromTemplate(i){
   const t = TEMPLATES[i];
@@ -263,6 +286,8 @@ function deleteProject(id){
 }
 render();
 renderTemplates();
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(renderTemplateThumbs, 80); }); }
+else if(typeof fabric !== "undefined"){ renderTemplateThumbs(); }
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>

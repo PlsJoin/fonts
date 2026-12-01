@@ -1,6 +1,6 @@
 {
-  "name": "ロゴメーカー",
-  "short_name": "ロゴメーカー",
+  "name": "インクエディタ Inc Edit",
+  "short_name": "Inc Edit",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
