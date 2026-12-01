@@ -264,11 +264,12 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 </div>
 
 <input type="file" id="fileInput" accept="image/*" style="display:none">
+<input type="file" id="fillImageInput" accept="image/*" style="display:none">
 <script>
 const canvas = new fabric.Canvas("canvas", { preserveObjectStacking: true, backgroundColor: "#ffffff", selectionColor: "rgba(13,153,255,0.12)", selectionBorderColor: "#0d99ff", selectionLineWidth: 1 });
 fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#0d99ff", cornerSize: 9, cornerStyle: "rect", borderColor: "#0d99ff", borderScaleFactor: 1.4, padding: 0 });
 fabric.Object.prototype.customType = "";
-const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha"];
+const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale"];
 let canvasWidth = 1200, canvasHeight = 800;
 canvas.setWidth(canvasWidth); canvas.setHeight(canvasHeight);
 let currentTool = "select", currentShape = "rect", clipboard = null, copiedStyleSource = null;
@@ -549,14 +550,26 @@ function imagePanel(o){
   <div class="row"><span class="label">太さ</span><input type="range" min="0" max="40" value="${o.strokeWidth||0}" oninput="setStrokeWidth(this.value)"><input class="num" type="number" value="${o.strokeWidth||0}" onchange="setStrokeWidth(this.value)"></div>`;
 }
 function fillPanel(o){
-  const isGrad = o.fill && typeof o.fill==="object";
+  const isGrad = o.fill && typeof o.fill==="object" && o.fill.colorStops;
+  const isImg = !!o.fillImageSrc;
+  const imgMode = o.fillImageMode || "cover";
   let gradColors = ["#ff5a76","#ffb020"];
   if(isGrad && o.fill.colorStops && o.fill.colorStops.length>=2) gradColors = [o.fill.colorStops[0].color, o.fill.colorStops[1].color];
   let html = `<div class="row"><span class="label">塗り</span><div class="btn-row" style="flex:1">
-    <button class="btn ${!isGrad?"on":""}" onclick="setFillMode('solid')">単色</button>
+    <button class="btn ${!isGrad && !isImg?"on":""}" onclick="setFillMode('solid')">単色</button>
     <button class="btn ${isGrad?"on":""}" onclick="setFillMode('gradient')">グラデ</button>
+    <button class="btn ${isImg?"on":""}" onclick="setFillMode('image')">画像</button>
   </div></div>`;
-  if(!isGrad){
+  if(isImg){
+    html += `<div class="gradient-preview" style="background-image:url('${o.fillImageSrc}');background-size:cover;background-position:center"></div>
+    <div class="row"><button class="btn" style="flex:1" onclick="pickFillImage()">画像を選び直す</button></div>
+    <div class="row"><span class="label">敷き方</span><div class="btn-row" style="flex:1">
+      <button class="btn ${imgMode==="cover"?"on":""}" onclick="setFillImageMode('cover')">全体</button>
+      <button class="btn ${imgMode==="repeat"?"on":""}" onclick="setFillImageMode('repeat')">繰り返し</button>
+    </div></div>`;
+    if(imgMode==="repeat") html += `<div class="row"><span class="label">大きさ</span><input type="range" min="20" max="300" value="${Math.round((o.fillImageScale||1)*100)}" oninput="setFillImageScale(this.value)"><input class="num" type="number" value="${Math.round((o.fillImageScale||1)*100)}" onchange="setFillImageScale(this.value)"></div>`;
+    html += `<p class="hint" style="margin:6px 0 0">画像は縮小して保存されます。</p>`;
+  } else if(!isGrad){
     html += `<div class="row"><span class="label">色</span><input type="color" value="${fillValue(o)}" onchange="setFill(this.value)"></div>`;
   } else {
     const preview = `background:linear-gradient(${gradientMode==="radial"?"circle":"to right"},${gradColors[0]},${gradColors[1]})`;
@@ -610,10 +623,60 @@ function toggleUnderline(){const o=getActive();if(!o)return;o.set("underline",!o
 function setFill(v){const o=getActive();if(!o)return;o.set("fill",v);refresh(o);saveHistory()}
 function setFillMode(mode){
   const o=getActive();if(!o)return;
+  if(mode==="image"){
+    if(o.fillImageSrc){ applyImageFill(o); refresh(o); saveHistory(); updateProperties(); }
+    else pickFillImage();
+    return;
+  }
+  o.set("fillImageSrc", null);
   if(mode==="solid"){ o.set("fill", fillValue(o)); }
   else { applyGradient(o, [fillValue(o), "#ffb020"]); }
   refresh(o); saveHistory(); updateProperties();
 }
+function pickFillImage(){ document.getElementById("fillImageInput").click(); }
+function applyImageFill(o){
+  const src = o ? o.fillImageSrc : null;
+  if(!src) return;
+  const img = new Image();
+  img.onload = function(){
+    const pat = new fabric.Pattern({ source: img, repeat: "repeat" });
+    const w = Math.max(1, (o.width || 100) * (o.scaleX || 1));
+    const h = Math.max(1, (o.height || 100) * (o.scaleY || 1));
+    if((o.fillImageMode || "cover") === "cover"){
+      const s = Math.max(w / img.width, h / img.height);
+      pat.patternTransform = [s, 0, 0, s, (w - img.width * s) / 2, (h - img.height * s) / 2];
+    } else {
+      const s = o.fillImageScale || 1;
+      pat.patternTransform = [s, 0, 0, s, 0, 0];
+    }
+    o.set("fill", pat);
+    o.dirty = true;
+    canvas.renderAll();
+  };
+  img.src = src;
+}
+function setFillImageMode(m){const o=getActive();if(!o)return;o.set("fillImageMode",m);applyImageFill(o);saveHistory();updateProperties()}
+function setFillImageScale(v){const o=getActive();if(!o)return;o.set("fillImageScale",Number(v)/100);applyImageFill(o);saveHistory()}
+document.getElementById("fillImageInput").addEventListener("change", function(){
+  const file = this.files[0]; this.value = "";
+  const o = getActive(); if(!file || !o) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    const img = new Image();
+    img.onload = function(){
+      const MAX = 800; let w = img.width, h = img.height;
+      if(Math.max(w, h) > MAX){ const s = MAX / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+      const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
+      tmp.getContext("2d").drawImage(img, 0, 0, w, h);
+      o.set("fillImageSrc", tmp.toDataURL("image/png"));
+      if(!o.fillImageMode) o.set("fillImageMode", "cover");
+      applyImageFill(o);
+      saveHistory(); updateProperties();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
 function applyGradient(o, colors){
   const w = Math.max(1,(o.width||100)*(o.scaleX||1)), h = Math.max(1,(o.height||100)*(o.scaleY||1));
   let grad;
@@ -770,7 +833,7 @@ function saveHistory(){
 function loadHistory(json){
   isLoadingHistory = true;
   canvas.loadFromJSON(json, function(){
-    canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; });
+    canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); });
     canvas.renderAll(); isLoadingHistory = false; updateUI();
   });
 }
@@ -1092,7 +1155,7 @@ function saveProject(){
     if(data.bg) document.getElementById("canvasBg").value = data.bg;
     canvas.loadFromJSON(data.json, function(){
       canvas.setBackgroundColor(data.bg || "#ffffff", canvas.renderAll.bind(canvas));
-      canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; });
+      canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); });
       canvas.renderAll(); isLoadingHistory = false;
       history = []; historyIndex = -1; saveHistory(); updateUI();
     });
@@ -1100,6 +1163,7 @@ function saveProject(){
 })();
 canvas.on("object:added", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
 canvas.on("object:removed", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
+canvas.on("object:modified", function(e){ if(e.target && e.target.fillImageSrc && (e.target.fillImageMode || "cover")==="cover") applyImageFill(e.target); });
 canvas.on("object:modified", function(){ if(!isLoadingHistory){ saveHistory(); updateProperties(); } });
 canvas.on("path:created", function(e){ if(e.path){ e.path.customType = "path"; } if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
 canvas.on("selection:created", updateUI);
@@ -1111,6 +1175,10 @@ setInterval(function(){
   const o = canvas.getActiveObject() || null;
   if(o !== lastActiveObj){ lastActiveObj = o; updateUI(); }
 }, 350);
+window.addEventListener("pointerup", function(e){
+  if(e.target && e.target.closest && e.target.closest("#canvasArea")){ setTimeout(updateUI, 30); setTimeout(updateUI, 200); }
+});
+document.getElementById("canvasArea").addEventListener("pointerdown", function(){ setTimeout(updateUI, 300); });
 canvas.on("text:changed", function(){ updateLayers(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 setTimeout(fitZoom, 60);
