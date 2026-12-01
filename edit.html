@@ -268,6 +268,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 const canvas = new fabric.Canvas("canvas", { preserveObjectStacking: true, backgroundColor: "#ffffff", selectionColor: "rgba(13,153,255,0.12)", selectionBorderColor: "#0d99ff", selectionLineWidth: 1 });
 fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#0d99ff", cornerSize: 9, cornerStyle: "rect", borderColor: "#0d99ff", borderScaleFactor: 1.4, padding: 0 });
 fabric.Object.prototype.customType = "";
+const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha"];
 let canvasWidth = 1200, canvasHeight = 800;
 canvas.setWidth(canvasWidth); canvas.setHeight(canvasHeight);
 let currentTool = "select", currentShape = "rect", clipboard = null, copiedStyleSource = null;
@@ -372,7 +373,7 @@ function loadImageFile(file, cx, cy){
 document.getElementById("fileInput").addEventListener("change", function(){ loadImageFile(this.files[0]); this.value=""; });
 /* ========= プロパティパネル ========= */
 function getActive(){return canvas.getActiveObject()}
-function isTextObj(o){return o && (o.type==="i-text" || o.type==="text" || o.customType==="text")}
+function isTextObj(o){return o && (o.type==="i-text" || o.type==="text" || o.type==="textbox" || o.customType==="text")}
 function isShapeObj(o){return o && !isTextObj(o) && o.type!=="image" && o.type!=="path" && o.type!=="group" && o.type!=="activeSelection"}
 function fillValue(o){if(!o) return "#000000"; if(typeof o.fill==="string") return o.fill; if(o.fill && o.fill.colorStops && o.fill.colorStops[0]) return o.fill.colorStops[0].color; return "#000000"}
 function updateUI(){updateProperties();updateLayers();updateUndoBtns()}
@@ -759,7 +760,7 @@ function deleteLayerObj(obj){
 /* ========= 履歴 ========= */
 function saveHistory(){
   if(isLoadingHistory) return;
-  const json = JSON.stringify(canvas.toJSON(["customType","customName"]));
+  const json = JSON.stringify(canvas.toJSON(JSON_PROPS));
   history = history.slice(0, historyIndex+1);
   history.push(json);
   if(history.length > 60) history.shift();
@@ -781,14 +782,14 @@ function updateUndoBtns(){
   if(r) r.disabled = historyIndex>=history.length-1;
 }
 /* ========= コピー・複製・削除 ========= */
-function copyObject(){ const o=getActive(); if(!o) return; o.clone(function(c){ clipboard=c; copiedStyleSource=o; }, ["customType","customName"]); }
+function copyObject(){ const o=getActive(); if(!o) return; o.clone(function(c){ clipboard=c; copiedStyleSource=o; }, JSON_PROPS); }
 function pasteObject(){
   if(!clipboard) return;
   clipboard.clone(function(c){
     c.set({ left:(c.left||0)+24, top:(c.top||0)+24, evented:true });
     if(c.lockMovementX) c.hasControls = false;
     canvas.add(c); canvas.setActiveObject(c); canvas.renderAll(); saveHistory(); updateUI();
-  }, ["customType","customName"]);
+  }, JSON_PROPS);
 }
 function duplicateObject(){ copyObject(); setTimeout(pasteObject, 60); }
 function deleteObject(){ const o=getActive(); if(!o) return; canvas.remove(o); canvas.discardActiveObject(); canvas.renderAll(); saveHistory(); updateUI(); }
@@ -1067,7 +1068,7 @@ function goHome(){
 function saveProject(){
   try{
     const data = {
-      json: canvas.toJSON(["customType","customName"]),
+      json: canvas.toJSON(JSON_PROPS),
       width: canvasWidth, height: canvasHeight,
       bg: typeof canvas.backgroundColor==="string" ? canvas.backgroundColor : "#ffffff"
     };
@@ -1105,6 +1106,11 @@ canvas.on("selection:created", updateUI);
 canvas.on("selection:updated", updateUI);
 canvas.on("selection:cleared", updateUI);
 canvas.on("mouse:up", function(){ if(currentTool==="select" && !spacePan) updateUI(); });
+let lastActiveObj = undefined;
+setInterval(function(){
+  const o = canvas.getActiveObject() || null;
+  if(o !== lastActiveObj){ lastActiveObj = o; updateUI(); }
+}, 350);
 canvas.on("text:changed", function(){ updateLayers(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 setTimeout(fitZoom, 60);
