@@ -39,6 +39,13 @@
   .tpl-row .thumb{font-size:20px;font-weight:700;padding:6px;text-align:center}
   .tpl-row .thumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .tpl-row .thumb img{object-fit:contain}
+  .install-hero{display:flex;align-items:center;gap:16px;background:#0d99ff;color:#fff;border-radius:4px;padding:18px 20px;margin-bottom:8px;flex-wrap:wrap}
+  .install-hero .ih-title{font-size:19px;font-weight:800;margin-bottom:4px}
+  .install-hero .ih-text{font-size:12.5px;line-height:1.6;opacity:.95}
+  .install-hero .ih-btn{margin-left:auto;background:#fff;color:#0b85dd;font-weight:800;font-size:15px;padding:13px 26px;border:none;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .install-hero .ih-btn:hover{background:#eaf5ff}
+  .install-steps{display:none;background:#131315;border:1px solid #33333a;border-radius:4px;padding:14px 16px;font-size:12.5px;line-height:1.9;color:#ececf1;margin-bottom:8px}
+  .install-steps.open{display:block}
 </style>
 </head>
 <body>
@@ -47,6 +54,19 @@
   <button class="btn primary" onclick="createProject()">＋ 新規プロジェクト</button>
 </header>
 <main>
+  <div class="install-hero" id="installHero">
+    <div>
+      <div class="ih-title">アプリ版をインストール</div>
+      <div class="ih-text">全画面で広々使えて、ネットがなくても開けます。作品は自動保存されるので、続きからすぐ再開できます。</div>
+    </div>
+    <button class="ih-btn" onclick="installApp()">インストールする</button>
+  </div>
+  <div class="install-steps" id="installSteps">
+    このブラウザでは自動インストールが始まらなかったので、手動で追加できます。<br>
+    ・PC（Chrome / Edge）：アドレスバー右端のインストールアイコン、またはメニュー（︙）→「アプリをインストール」<br>
+    ・スマホ（Android）：メニュー（︙）→「アプリをインストール」または「ホーム画面に追加」<br>
+    ・iPhone（Safari）：共有ボタン →「ホーム画面に追加」
+  </div>
   <div class="sec">テンプレートから作る</div>
   <div class="tpl-row" id="tplGrid"></div>
   <div class="sec">サイズを選んで作る</div>
@@ -284,6 +304,19 @@ function deleteProject(id){
   projects = projects.filter(x => x.id !== id);
   saveProjects(); render();
 }
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstallPrompt = e; });
+function isStandalone(){ return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+function installApp(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function(){ deferredInstallPrompt = null; });
+  } else {
+    document.getElementById("installSteps").classList.toggle("open");
+  }
+}
+if(isStandalone()){ const h = document.getElementById("installHero"); if(h) h.style.display = "none"; }
+window.addEventListener("appinstalled", function(){ const h = document.getElementById("installHero"); if(h) h.style.display = "none"; });
 render();
 renderTemplates();
 if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(renderTemplateThumbs, 80); }); }
