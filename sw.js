@@ -1,4 +1,4 @@
-const CACHE = "inc-edit-v4";
+const CACHE = "inc-edit-v5";
 const RUNTIME = "inc-edit-runtime";
 const FILES = ["./", "./index.html", "./edit.html", "./fabric.min.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon.svg"];
 
@@ -13,7 +13,6 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   const url = e.request.url;
-  // Google Fonts はオンライン時に拾ってキャッシュし、次回からオフラインでも使う
   if (url.startsWith("https://fonts.googleapis.com") || url.startsWith("https://fonts.gstatic.com")) {
     e.respondWith(
       caches.open(RUNTIME).then((cache) =>
@@ -21,6 +20,17 @@ self.addEventListener("fetch", (e) => {
           hit || fetch(e.request).then((res) => { cache.put(e.request, res.clone()); return res; })
         )
       )
+    );
+    return;
+  }
+  const isDoc = e.request.mode === "navigate" || url.endsWith(".html") || url.endsWith("/");
+  if (isDoc) {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        return res;
+      }).catch(() => caches.match(e.request))
     );
     return;
   }
