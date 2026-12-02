@@ -277,14 +277,6 @@ fabric.Object.prototype.customType = "";
 const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale","strokeImageSrc","fillGradOn","fillGradColors","fillBaseColor","strokeBaseColor"];
 let canvasWidth = 1200, canvasHeight = 800;
 canvas.setWidth(canvasWidth); canvas.setHeight(canvasHeight);
-const diagBox = document.createElement("div");
-diagBox.id = "diagBox";
-diagBox.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:9999;background:#111;color:#7dff8a;font:11px monospace;padding:4px 8px;max-width:70vw;pointer-events:none;white-space:pre-wrap";
-diagBox.textContent = "DIAG start";
-document.body.appendChild(diagBox);
-const diagLog = [];
-function diag(msg){ diagLog.push(msg); if(diagLog.length > 6) diagLog.shift(); diagBox.textContent = diagLog.join("\n"); }
-window.addEventListener("error", function(e){ diag("ERR " + (e.message || "?") + " @" + (e.lineno || "?") + ":" + (e.colno || "?")); });
 let currentTool = "select", currentShape = "rect", clipboard = null, copiedStyleSource = null;
 let history = [], historyIndex = -1, isLoadingHistory = false, zoom = 1;
 let gradientMode = "vertical";
@@ -388,7 +380,7 @@ function normalizeTextStyles(){ canvas.getObjects().forEach(function(o){ if((o.t
 function isTextObj(o){return o && (o.type==="i-text" || o.type==="text" || o.type==="textbox" || o.customType==="text")}
 function isShapeObj(o){return o && !isTextObj(o) && o.type!=="image" && o.type!=="path" && o.type!=="group" && o.type!=="activeSelection"}
 function fillValue(o){if(!o) return "#000000"; if(typeof o.fill==="string") return o.fill; if(o.fill && o.fill.colorStops && o.fill.colorStops[0]) return o.fill.colorStops[0].color; return "#000000"}
-function updateUI(){ diag("UI act=" + (getActive() ? (getActive().type || "?") : "none")); updateProperties(); updateLayers(); updateUndoBtns(); }
+function updateUI(){ updateProperties(); updateLayers(); updateUndoBtns(); }
 function updateProperties(){
   try{ updatePropertiesInner(); }
   catch(e){
@@ -1220,7 +1212,6 @@ function saveProject(){
   }catch(e){}
 }
 (function restoreProject(){
-  diag("RP");
   try{
   ensureProject();
   const proj = currentProject();
@@ -1234,18 +1225,17 @@ function saveProject(){
     canvas.setWidth(canvasWidth); canvas.setHeight(canvasHeight);
     if(data.bg) document.getElementById("canvasBg").value = data.bg;
     canvas.loadFromJSON(data.json, function(){
-      diag("CB");
       try{
         canvas.setBackgroundColor(data.bg || "#ffffff", canvas.renderAll.bind(canvas));
         canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); if(o.strokeImageSrc) applyStrokeImage(o); });
         normalizeTextStyles();
         canvas.renderAll();
-      }catch(e){ diag("CBERR " + (e.message || "?")); }
+      }catch(e){}
       isLoadingHistory = false;
       history = []; historyIndex = -1; saveHistory(); updateUI();
     });
   } else { saveHistory(); updateUI(); }
-  }catch(e){ diag("RPERR " + (e.message || "?")); isLoadingHistory = false; }
+  }catch(e){ isLoadingHistory = false; }
 })();
 canvas.on("object:added", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
 canvas.on("object:removed", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
@@ -1268,7 +1258,6 @@ document.getElementById("canvasArea").addEventListener("pointerdown", function()
 canvas.on("text:changed", function(){ updateLayers(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 setTimeout(fitZoom, 60);
-diag("REGOK");
 </script>
 </body>
 </html>
