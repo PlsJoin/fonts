@@ -384,6 +384,7 @@ function loadImageFile(file, cx, cy){
 document.getElementById("fileInput").addEventListener("change", function(){ loadImageFile(this.files[0]); this.value=""; });
 /* ========= プロパティパネル ========= */
 function getActive(){return canvas.getActiveObject()}
+function normalizeTextStyles(){ canvas.getObjects().forEach(function(o){ if((o.type === "textbox" || o.type === "text" || o.type === "i-text") && (o.styles === undefined || o.styles === null)) o.styles = {}; }); }
 function isTextObj(o){return o && (o.type==="i-text" || o.type==="text" || o.type==="textbox" || o.customType==="text")}
 function isShapeObj(o){return o && !isTextObj(o) && o.type!=="image" && o.type!=="path" && o.type!=="group" && o.type!=="activeSelection"}
 function fillValue(o){if(!o) return "#000000"; if(typeof o.fill==="string") return o.fill; if(o.fill && o.fill.colorStops && o.fill.colorStops[0]) return o.fill.colorStops[0].color; return "#000000"}
@@ -898,6 +899,7 @@ function deleteLayerObj(obj){
 /* ========= 履歴 ========= */
 function saveHistory(){
   if(isLoadingHistory) return;
+  normalizeTextStyles();
   const json = JSON.stringify(canvas.toJSON(JSON_PROPS));
   history = history.slice(0, historyIndex+1);
   history.push(json);
@@ -909,6 +911,7 @@ function loadHistory(json){
   isLoadingHistory = true;
   canvas.loadFromJSON(json, function(){
     canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); if(o.strokeImageSrc) applyStrokeImage(o); });
+    normalizeTextStyles();
     canvas.renderAll(); isLoadingHistory = false; updateUI();
   });
 }
@@ -1218,6 +1221,7 @@ function saveProject(){
 }
 (function restoreProject(){
   diag("RP");
+  try{
   ensureProject();
   const proj = currentProject();
   const nameInput = document.getElementById("projectName");
@@ -1231,12 +1235,17 @@ function saveProject(){
     if(data.bg) document.getElementById("canvasBg").value = data.bg;
     canvas.loadFromJSON(data.json, function(){
       diag("CB");
-      canvas.setBackgroundColor(data.bg || "#ffffff", canvas.renderAll.bind(canvas));
-      canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); if(o.strokeImageSrc) applyStrokeImage(o); });
-      canvas.renderAll(); isLoadingHistory = false;
+      try{
+        canvas.setBackgroundColor(data.bg || "#ffffff", canvas.renderAll.bind(canvas));
+        canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); if(o.strokeImageSrc) applyStrokeImage(o); });
+        normalizeTextStyles();
+        canvas.renderAll();
+      }catch(e){ diag("CBERR " + (e.message || "?")); }
+      isLoadingHistory = false;
       history = []; historyIndex = -1; saveHistory(); updateUI();
     });
   } else { saveHistory(); updateUI(); }
+  }catch(e){ diag("RPERR " + (e.message || "?")); isLoadingHistory = false; }
 })();
 canvas.on("object:added", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
 canvas.on("object:removed", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
