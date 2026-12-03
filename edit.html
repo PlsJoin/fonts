@@ -282,7 +282,7 @@ let history = [], historyIndex = -1, isLoadingHistory = false, zoom = 1;
 let gradientMode = "vertical";
 let layerDragObj = null, renamingObj = null;
 const FONT_OPTIONS = [["Noto Sans JP","標準・万能"],["Noto Serif JP","明朝・上品"],["Zen Kaku Gothic New","現代・すっきり"],["Zen Maru Gothic","丸文字・やわらか"],["Dela Gothic One","極太・インパクト"],["M PLUS Rounded 1c","丸文字・ポップ"],["Mochiy Pop One","ポップ・太文字"],["Shippori Mincho","明朝・高級感"],["Yuji Boku","筆文字・和風"],["Train One","アウトライン"],["RocknRoll One","ロック・太文字"],["Rampart One","立体・装飾"],["DotGothic16","ドット・ゲーム風"],["Hachi Maru Pop","手書き・ゆるい"],["Klee One","手書き・自然"],["M PLUS 1p","ゴシック風"],["Kosugi Maru","丸文字風"],["Kaisei Decol","装飾風"],["Hina Mincho","明朝風"],["Yuji Syuku","筆文字風"],["Kiwi Maru","レトロ風"],["Stick","ユニーク風"],["Arial","英字・標準"],["Georgia","英字・上品"],["Monospace","等幅・コード風"],["sans-serif","標準"],["serif","明朝"]];
-function fontOptionsHTML(selected){let h=FONT_OPTIONS.map(f=>`<option value="${f[0]}" ${f[0]===selected?"selected":""} style="font-family:'${f[0]}'">${f[0]}（${f[1]}）</option>`).join("");if(LOCAL_FONTS.length){h+=`<optgroup label="PCのフォント">`+LOCAL_FONTS.map(f=>`<option value="${f}" ${f===selected?"selected":""} style="font-family:'${f}'">${f}</option>`).join("")+"</optgroup>"}return h}
+function fontOptionsHTML(selected){let h=FONT_OPTIONS.map(f=>`<option value="${f[0]}" ${f[0]===selected?"selected":""} style="font-family:'${f[0]}'">${f[0]}（${f[1]}）</option>`).join("");if(LOCAL_FONTS.length){h+=`<optgroup label="所持フォント">`+LOCAL_FONTS.map(f=>`<option value="${f}" ${f===selected?"selected":""} style="font-family:'${f}'">${f}</option>`).join("")+"</optgroup>"}return h}
 let LOCAL_FONTS = [];
 try { LOCAL_FONTS = JSON.parse(localStorage.getItem("inc-edit-local-fonts") || "[]"); } catch (e) { LOCAL_FONTS = []; }
 const localFontData = new Map();
@@ -301,7 +301,7 @@ async function loadLocalFonts(){
     await fetchLocalFontData();
     LOCAL_FONTS = [...localFontData.keys()].sort();
     try { localStorage.setItem("inc-edit-local-fonts", JSON.stringify(LOCAL_FONTS)); } catch (e) {}
-    showToast("PCのフォント " + LOCAL_FONTS.length + " 件を読み込みました");
+    showToast("フォント " + LOCAL_FONTS.length + " 件を読み込みました");
     updateProperties();
   } catch (e) {
     showToast("フォントへのアクセスが許可されませんでした");
@@ -567,7 +567,7 @@ function textPanel(o){
   return `<div class="sec-title">文字</div>
   <div class="row"><textarea rows="2" onchange="setTextContent(this.value)">${esc(o.text||"")}</textarea></div>
   <div class="row"><span class="label">フォント</span><select onchange="setFont(this.value)">${fontOptionsHTML(o.fontFamily||"Noto Sans JP")}</select></div>
-  <div class="row"><span class="label">PCフォント</span><button class="btn" style="flex:1" onclick="loadLocalFonts()">PCのフォントを読み込む</button></div>
+  <div class="row"><span class="label">所持フォント</span><button class="btn" style="flex:1" onclick="loadLocalFonts()">フォントを読み込む</button></div>
   <div class="row"><span class="label">サイズ</span><input type="range" min="10" max="240" value="${Math.round(o.fontSize||48)}" oninput="setFontSize(this.value)"><input class="num" type="number" value="${Math.round(o.fontSize||48)}" onchange="setFontSize(this.value)"></div>
   <div class="row"><span class="label">字間</span><input type="range" min="-50" max="300" value="${o.charSpacing||0}" oninput="setCharSpacing(this.value)"><input class="num" type="number" value="${o.charSpacing||0}" onchange="setCharSpacing(this.value)"></div>
   <div class="row"><span class="label">行間</span><input type="range" min="0.6" max="2.5" step="0.05" value="${o.lineHeight||1.1}" oninput="setLineHeight(this.value)"><input class="num" type="number" step="0.05" value="${o.lineHeight||1.1}" onchange="setLineHeight(this.value)"></div>
