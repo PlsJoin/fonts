@@ -280,6 +280,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 <input type="file" id="fileInput" accept="image/*" style="display:none">
 <input type="file" id="fillImageInput" accept="image/*" style="display:none">
 <input type="file" id="strokeImageInput" accept="image/*" style="display:none">
+<input type="file" id="fontFileInput" accept=".otf,.ttf,.woff,.woff2" multiple style="display:none" onchange="addFontFiles(this.files);this.value=''">
 <script>
 const canvas = new fabric.Canvas("canvas", { preserveObjectStacking: true, backgroundColor: "#ffffff", selectionColor: "rgba(13,153,255,0.12)", selectionBorderColor: "#0d99ff", selectionLineWidth: 1 });
 fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#0d99ff", cornerSize: 9, cornerStyle: "rect", borderColor: "#0d99ff", borderScaleFactor: 1.4, padding: 0 });
@@ -298,7 +299,7 @@ function fontRowHTML(family, label, cur){
 }
 function fontPickerHTML(cur){
   if (!fontPickerOpen) return "";
-  let h = `<div class="font-panel"><input class="font-search" id="fontSearch" type="text" placeholder="フォントを検索" value="${esc(fontQuery)}" oninput="filterFonts(this.value)"><button class="btn" style="width:100%;margin-top:6px" onclick="loadLocalFonts()">所持フォントを読み込む</button><div class="font-list"><div class="font-group">標準フォント</div>`;
+  let h = `<div class="font-panel"><input class="font-search" id="fontSearch" type="text" placeholder="フォントを検索" value="${esc(fontQuery)}" oninput="filterFonts(this.value)"><div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1" onclick="loadLocalFonts()">所持フォントを読み込む</button><button class="btn" style="flex:1" onclick="document.getElementById('fontFileInput').click()">ファイルから追加</button></div><div class="font-list"><div class="font-group">標準フォント</div>`;
   h += FONT_OPTIONS.map(f => fontRowHTML(f[0], f[0] + "（" + f[1] + "）", cur)).join("");
   if (LOCAL_FONTS.length) {
     h += `<div class="font-group">所持フォント</div>` + LOCAL_FONTS.map(f => fontRowHTML(f, f, cur)).join("");
@@ -365,6 +366,76 @@ async function ensureLocalFont(family){
   }
   registeredLocalFonts.add(family);
 }
+function fontDB(){return new Promise((res,rej)=>{const r=indexedDB.open("inc-edit-fonts",1);r.onupgradeneeded=()=>{r.result.createObjectStore("fonts")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSetFont(k,v){const db=await fontDB();return new Promise((res,rej)=>{const t=db.transaction("fonts","readwrite");t.objectStore("fonts").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbAllFonts(){const db=await fontDB();return new Promise((res,rej)=>{const out={};const rq=db.transaction("fonts").objectStore("fonts").openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};rq.onerror=()=>rej(rq.error)})}
+function fontFamilyName(buf, fallback){
+  try{
+    const dv = new DataView(buf);
+    const num = dv.getUint16(4);
+    let nameOff = 0;
+    for (let i = 0; i < num; i++) {
+      const off = 12 + i * 16;
+      const tag = String.fromCharCode(dv.getUint8(off), dv.getUint8(off + 1), dv.getUint8(off + 2), dv.getUint8(off + 3));
+      if (tag === "name") { nameOff = dv.getUint32(off + 8); break; }
+    }
+    if (!nameOff) return fallback;
+    const count = dv.getUint16(nameOff + 2), strOff = dv.getUint16(nameOff + 4);
+    let fam16 = "", fam1 = "";
+    for (let i = 0; i < count; i++) {
+      const r = nameOff + 6 + i * 12;
+      const plat = dv.getUint16(r), nid = dv.getUint16(r + 6), len = dv.getUint16(r + 8), off = dv.getUint16(r + 10);
+      if (nid !== 16 && nid !== 1) continue;
+      let str = "";
+      if (plat === 3 || plat === 0) {
+        for (let k = 0; k + 1 < len; k += 2) str += String.fromCharCode(dv.getUint16(nameOff + strOff + off + k));
+      } else if (plat === 1) {
+        for (let k = 0; k < len; k++) str += String.fromCharCode(dv.getUint8(nameOff + strOff + off + k));
+      }
+      if (!str) continue;
+      if (nid === 16 && !fam16) fam16 = str;
+      if (nid === 1 && !fam1) fam1 = str;
+    }
+    return fam16 || fam1 || fallback;
+  } catch (e) { return fallback; }
+}
+async function addFontFiles(files){
+  let added = 0;
+  for (const file of files) {
+    try {
+      const buf = await file.arrayBuffer();
+      const family = fontFamilyName(buf, file.name.replace(/\.[^.]+$/, ""));
+      const face = new FontFace(family, buf);
+      await face.load();
+      document.fonts.add(face);
+      registeredLocalFonts.add(family);
+      try { await idbSetFont(family, buf); } catch (e) {}
+      if (LOCAL_FONTS.indexOf(family) < 0) LOCAL_FONTS.push(family);
+      added++;
+    } catch (e) {}
+  }
+  LOCAL_FONTS.sort();
+  try { localStorage.setItem("inc-edit-local-fonts", JSON.stringify(LOCAL_FONTS)); } catch (e) {}
+  showToast(added > 0 ? "フォント " + added + " 件を追加しました" : "フォントを読み込めませんでした");
+  fontPickerOpen = true;
+  updateProperties();
+}
+async function restoreFileFonts(){
+  try {
+    const all = await idbAllFonts();
+    for (const family of Object.keys(all)) {
+      try {
+        const face = new FontFace(family, all[family]);
+        await face.load();
+        document.fonts.add(face);
+        registeredLocalFonts.add(family);
+        if (LOCAL_FONTS.indexOf(family) < 0) LOCAL_FONTS.push(family);
+      } catch (e) {}
+    }
+    LOCAL_FONTS.sort();
+  } catch (e) {}
+}
+restoreFileFonts();
 if(document.fonts&&document.fonts.load){FONT_OPTIONS.forEach(f=>{try{document.fonts.load('700 24px "'+f[0]+'"')}catch(e){}})}
 function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 /* ========= ツール ========= */
