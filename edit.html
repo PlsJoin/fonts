@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@400;700&family=Kaisei+HarunoUmi:wght@400;700&family=Kaisei+Tokumin:wght@400;700;800&family=Klee+One:wght@400;600&family=Kosugi&family=Kosugi+Maru&family=M+PLUS+1p:wght@400;500;700;800;900&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;500;700;900&family=New+Tegomin&family=Nikukyu&family=Potta+One&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Sawarabi+Gothic&family=Sawarabi+Mincho&family=Shippori+Mincho:wght@400;500;700;800&family=Stick&family=Train+One&family=Yusei+Magic&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Antique&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Hina+Mincho&family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@400;700&family=Kaisei+HarunoUmi:wght@400;700&family=Kaisei+Tokumin:wght@400;700;800&family=Klee+One:wght@400;600&family=Kosugi&family=Kosugi+Maru&family=M+PLUS+1p:wght@400;500;700;800;900&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;500;700;900&family=New+Tegomin&family=Nikukyu&family=Potta+One&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Sawarabi+Gothic&family=Sawarabi+Mincho&family=Shippori+Mincho:wght@400;500;700;800&family=Stick&family=Train+One&family=Yusei+Magic&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Antique&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Hina+Mincho&family=Kiwi+Maru:wght@400;500&family=M+PLUS+2:wght@400;700;900&family=Kaisei+Opti:wght@400;700&family=Yomogi&family=Murecho:wght@400;700&family=Shippori+Antique&display=swap" rel="stylesheet">
 <script src="fabric.min.js"></script>
 <style>
 :root{--bg:#0a0a0b;--panel:#131315;--panel2:#1b1b1e;--panel3:#232327;--border:#26262c;--border2:#33333a;--text:#ececf1;--muted:#9c9ca6;--accent:#0d99ff;--accent-d:#0b85dd;--danger:#ff5c5c}
@@ -42,6 +42,17 @@ input,select,textarea{font-family:inherit;color:var(--text)}
 .zoom-pill button:hover{background:var(--panel3);color:var(--text)}
 .zoom-pill .zv{min-width:46px;text-align:center;font-size:12px;color:var(--text)}
 .panel-toggle{display:none;position:absolute;top:12px;right:12px;z-index:25;background:rgba(19,19,21,.94);border:1px solid var(--border2);color:var(--text);height:36px;padding:0 14px;font-size:12px;border-radius:3px}
+.font-btn{flex:1;display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border:1px solid var(--border2);color:var(--text);padding:7px 10px;font-size:15px;cursor:pointer;border-radius:3px;min-width:0}
+.font-btn span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font-panel{margin:0 0 8px}
+.font-search{width:100%;background:var(--panel2);border:1px solid var(--border2);color:var(--text);padding:8px 10px;font-size:14px;border-radius:3px}
+.font-list{max-height:300px;overflow-y:auto;border:1px solid var(--border2);margin-top:6px;background:var(--panel)}
+.font-group{font-size:11px;color:var(--muted);padding:7px 10px 3px}
+.font-row{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;border-top:1px solid var(--border)}
+.font-row:hover{background:var(--panel2)}
+.font-row.active{background:var(--panel2);box-shadow:inset 2px 0 0 var(--accent)}
+.font-prev{font-size:19px;width:62px;flex:none;white-space:nowrap;overflow:hidden;color:var(--text)}
+.font-name{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .save-toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) translateY(8px);z-index:20;background:rgba(19,19,21,.94);border:1px solid var(--border2);color:var(--muted);font-size:11.5px;padding:7px 14px;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .save-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #installCard{display:none;position:absolute;right:14px;bottom:14px;z-index:24;width:302px;max-width:calc(100vw - 110px);background:var(--accent);color:#fff;padding:14px 15px 13px;border-radius:3px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
@@ -281,8 +292,36 @@ let currentTool = "select", currentShape = "rect", clipboard = null, copiedStyle
 let history = [], historyIndex = -1, isLoadingHistory = false, zoom = 1;
 let gradientMode = "vertical";
 let layerDragObj = null, renamingObj = null;
-const FONT_OPTIONS = [["Noto Sans JP","標準・万能"],["Noto Serif JP","明朝・上品"],["Zen Kaku Gothic New","現代・すっきり"],["Zen Maru Gothic","丸文字・やわらか"],["Dela Gothic One","極太・インパクト"],["M PLUS Rounded 1c","丸文字・ポップ"],["Mochiy Pop One","ポップ・太文字"],["Shippori Mincho","明朝・高級感"],["Yuji Boku","筆文字・和風"],["Train One","アウトライン"],["RocknRoll One","ロック・太文字"],["Rampart One","立体・装飾"],["DotGothic16","ドット・ゲーム風"],["Hachi Maru Pop","手書き・ゆるい"],["Klee One","手書き・自然"],["M PLUS 1p","ゴシック風"],["Kosugi Maru","丸文字風"],["Kaisei Decol","装飾風"],["Hina Mincho","明朝風"],["Yuji Syuku","筆文字風"],["Kiwi Maru","レトロ風"],["Stick","ユニーク風"],["Arial","英字・標準"],["Georgia","英字・上品"],["Monospace","等幅・コード風"],["sans-serif","標準"],["serif","明朝"]];
-function fontOptionsHTML(selected){let h=FONT_OPTIONS.map(f=>`<option value="${f[0]}" ${f[0]===selected?"selected":""} style="font-family:'${f[0]}'">${f[0]}（${f[1]}）</option>`).join("");if(LOCAL_FONTS.length){h+=`<optgroup label="所持フォント">`+LOCAL_FONTS.map(f=>`<option value="${f}" ${f===selected?"selected":""} style="font-family:'${f}'">${f}</option>`).join("")+"</optgroup>"}return h}
+const FONT_OPTIONS = [["Noto Sans JP","標準・万能"],["Noto Serif JP","明朝・上品"],["Zen Kaku Gothic New","現代・すっきり"],["Zen Maru Gothic","丸文字・やわらか"],["Dela Gothic One","極太・インパクト"],["M PLUS Rounded 1c","丸文字・ポップ"],["Mochiy Pop One","ポップ・太文字"],["Shippori Mincho","明朝・高級感"],["Yuji Boku","筆文字・和風"],["Train One","アウトライン"],["RocknRoll One","ロック・太文字"],["Rampart One","立体・装飾"],["DotGothic16","ドット・ゲーム風"],["Hachi Maru Pop","手書き・ゆるい"],["Klee One","手書き・自然"],["M PLUS 1p","ゴシック風"],["Kosugi Maru","丸文字風"],["Kaisei Decol","装飾風"],["Hina Mincho","明朝風"],["Yuji Syuku","筆文字風"],["Kiwi Maru","レトロ風"],["Stick","ユニーク風"],["BIZ UDGothic","ビジネス・ゴシック"],["BIZ UDPMincho","ビジネス・明朝"],["Kosugi","手書き風ゴシック"],["Sawarabi Gothic","さわらびゴシック"],["Sawarabi Mincho","さわらび明朝"],["New Tegomin","テゴミン"],["Nikukyu","にくきゅう・ポップ"],["Potta One","ぽって・太字"],["Reggae One","レゲエ・個性"],["Yusei Magic","ゆうせい・手書き"],["Yuji Mai","ゆうじ・筆"],["Zen Kurenaido","くれない・手書き"],["M PLUS 2","現代・万能"],["Kaisei Opti","明朝・装飾"],["Yomogi","よもぎ・手書き"],["Murecho","むれちょう・標準"],["Shippori Antique","明朝・アンティーク"],["Arial","英字・標準"],["Georgia","英字・上品"],["Monospace","等幅・コード風"],["sans-serif","標準"],["serif","明朝"]];
+let fontPickerOpen = false, fontQuery = "";
+function fontRowHTML(family, label, cur){
+  return `<div class="font-row ${family===cur?"active":""}" data-name="${esc(family.toLowerCase())}" data-family="${esc(family)}" onclick="pickFont(this.dataset.family)"><span class="font-prev" style="font-family:'${esc(family)}'">あアA</span><span class="font-name">${esc(label)}</span></div>`;
+}
+function fontPickerHTML(cur){
+  if (!fontPickerOpen) return "";
+  let h = `<div class="font-panel"><input class="font-search" id="fontSearch" type="text" placeholder="フォントを検索" value="${esc(fontQuery)}" oninput="filterFonts(this.value)"><button class="btn" style="width:100%;margin-top:6px" onclick="loadLocalFonts()">所持フォントを読み込む</button><div class="font-list"><div class="font-group">標準フォント</div>`;
+  h += FONT_OPTIONS.map(f => fontRowHTML(f[0], f[0] + "（" + f[1] + "）", cur)).join("");
+  if (LOCAL_FONTS.length) {
+    h += `<div class="font-group">所持フォント</div>` + LOCAL_FONTS.map(f => fontRowHTML(f, f, cur)).join("");
+  }
+  return h + "</div></div>";
+}
+function toggleFontPicker(){
+  fontPickerOpen = !fontPickerOpen;
+  updateProperties();
+  if (fontPickerOpen) setTimeout(() => { const i = document.getElementById("fontSearch"); if (i) i.focus(); }, 30);
+}
+function filterFonts(q){
+  fontQuery = q;
+  const needle = q.trim().toLowerCase();
+  document.querySelectorAll(".font-row").forEach(r => {
+    r.style.display = !needle || r.dataset.name.indexOf(needle) >= 0 ? "" : "none";
+  });
+}
+function pickFont(family){
+  fontPickerOpen = false;
+  setFont(family);
+}
 let LOCAL_FONTS = [];
 try { LOCAL_FONTS = JSON.parse(localStorage.getItem("inc-edit-local-fonts") || "[]"); } catch (e) { LOCAL_FONTS = []; }
 const localFontData = new Map();
@@ -302,6 +341,7 @@ async function loadLocalFonts(){
     LOCAL_FONTS = [...localFontData.keys()].sort();
     try { localStorage.setItem("inc-edit-local-fonts", JSON.stringify(LOCAL_FONTS)); } catch (e) {}
     showToast("フォント " + LOCAL_FONTS.length + " 件を読み込みました");
+    fontPickerOpen = true;
     updateProperties();
   } catch (e) {
     showToast("フォントへのアクセスが許可されませんでした");
@@ -566,8 +606,8 @@ function setPenColor(v){penColor=v;applyPenBrush()}
 function textPanel(o){
   return `<div class="sec-title">文字</div>
   <div class="row"><textarea rows="2" onchange="setTextContent(this.value)">${esc(o.text||"")}</textarea></div>
-  <div class="row"><span class="label">フォント</span><select onchange="setFont(this.value)">${fontOptionsHTML(o.fontFamily||"Noto Sans JP")}</select></div>
-  <div class="row"><span class="label">所持フォント</span><button class="btn" style="flex:1" onclick="loadLocalFonts()">フォントを読み込む</button></div>
+  <div class="row"><span class="label">フォント</span><button class="font-btn" onclick="toggleFontPicker()"><span style="font-family:'${esc(o.fontFamily||"Noto Sans JP")}'">${esc(o.fontFamily||"Noto Sans JP")}</span><span style="color:var(--muted)">▾</span></button></div>
+  ${fontPickerHTML(o.fontFamily||"Noto Sans JP")}
   <div class="row"><span class="label">サイズ</span><input type="range" min="10" max="240" value="${Math.round(o.fontSize||48)}" oninput="setFontSize(this.value)"><input class="num" type="number" value="${Math.round(o.fontSize||48)}" onchange="setFontSize(this.value)"></div>
   <div class="row"><span class="label">字間</span><input type="range" min="-50" max="300" value="${o.charSpacing||0}" oninput="setCharSpacing(this.value)"><input class="num" type="number" value="${o.charSpacing||0}" onchange="setCharSpacing(this.value)"></div>
   <div class="row"><span class="label">行間</span><input type="range" min="0.6" max="2.5" step="0.05" value="${o.lineHeight||1.1}" oninput="setLineHeight(this.value)"><input class="num" type="number" step="0.05" value="${o.lineHeight||1.1}" onchange="setLineHeight(this.value)"></div>
