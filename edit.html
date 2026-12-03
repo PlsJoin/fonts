@@ -309,7 +309,7 @@ function fontPickerHTML(cur){
 function toggleFontPicker(){
   fontPickerOpen = !fontPickerOpen;
   updateProperties();
-  if (fontPickerOpen) setTimeout(() => { const i = document.getElementById("fontSearch"); if (i) i.focus(); }, 30);
+  if (fontPickerOpen) setTimeout(() => { if (fontQuery) filterFonts(fontQuery); const i = document.getElementById("fontSearch"); if (i) i.focus(); }, 30);
 }
 function filterFonts(q){
   fontQuery = q;
