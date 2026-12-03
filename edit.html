@@ -48,11 +48,10 @@ input,select,textarea{font-family:inherit;color:var(--text)}
 .font-search{width:100%;background:var(--panel2);border:1px solid var(--border2);color:var(--text);padding:8px 10px;font-size:14px;border-radius:3px}
 .font-list{max-height:300px;overflow-y:auto;border:1px solid var(--border2);margin-top:6px;background:var(--panel)}
 .font-group{font-size:11px;color:var(--muted);padding:7px 10px 3px}
-.font-row{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;border-top:1px solid var(--border)}
+.font-row{display:flex;align-items:center;padding:9px 12px;cursor:pointer;border-top:1px solid var(--border)}
 .font-row:hover{background:var(--panel2)}
 .font-row.active{background:var(--panel2);box-shadow:inset 2px 0 0 var(--accent)}
-.font-prev{font-size:19px;width:62px;flex:none;white-space:nowrap;overflow:hidden;color:var(--text)}
-.font-name{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font-name2{font-size:18px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .save-toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) translateY(8px);z-index:20;background:rgba(19,19,21,.94);border:1px solid var(--border2);color:var(--muted);font-size:11.5px;padding:7px 14px;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .save-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #installCard{display:none;position:absolute;right:14px;bottom:14px;z-index:24;width:302px;max-width:calc(100vw - 110px);background:var(--accent);color:#fff;padding:14px 15px 13px;border-radius:3px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
@@ -295,7 +294,7 @@ let layerDragObj = null, renamingObj = null;
 const FONT_OPTIONS = [["Noto Sans JP","標準・万能"],["Noto Serif JP","明朝・上品"],["Zen Kaku Gothic New","現代・すっきり"],["Zen Maru Gothic","丸文字・やわらか"],["Dela Gothic One","極太・インパクト"],["M PLUS Rounded 1c","丸文字・ポップ"],["Mochiy Pop One","ポップ・太文字"],["Shippori Mincho","明朝・高級感"],["Yuji Boku","筆文字・和風"],["Train One","アウトライン"],["RocknRoll One","ロック・太文字"],["Rampart One","立体・装飾"],["DotGothic16","ドット・ゲーム風"],["Hachi Maru Pop","手書き・ゆるい"],["Klee One","手書き・自然"],["M PLUS 1p","ゴシック風"],["Kosugi Maru","丸文字風"],["Kaisei Decol","装飾風"],["Hina Mincho","明朝風"],["Yuji Syuku","筆文字風"],["Kiwi Maru","レトロ風"],["Stick","ユニーク風"],["BIZ UDGothic","ビジネス・ゴシック"],["BIZ UDPMincho","ビジネス・明朝"],["Kosugi","手書き風ゴシック"],["Sawarabi Gothic","さわらびゴシック"],["Sawarabi Mincho","さわらび明朝"],["New Tegomin","テゴミン"],["Nikukyu","にくきゅう・ポップ"],["Potta One","ぽって・太字"],["Reggae One","レゲエ・個性"],["Yusei Magic","ゆうせい・手書き"],["Yuji Mai","ゆうじ・筆"],["Zen Kurenaido","くれない・手書き"],["M PLUS 2","現代・万能"],["Kaisei Opti","明朝・装飾"],["Yomogi","よもぎ・手書き"],["Murecho","むれちょう・標準"],["Shippori Antique","明朝・アンティーク"],["Arial","英字・標準"],["Georgia","英字・上品"],["Monospace","等幅・コード風"],["sans-serif","標準"],["serif","明朝"]];
 let fontPickerOpen = false, fontQuery = "";
 function fontRowHTML(family, label, cur){
-  return `<div class="font-row ${family===cur?"active":""}" data-name="${esc(family.toLowerCase())}" data-family="${esc(family)}" onclick="pickFont(this.dataset.family)"><span class="font-prev" style="font-family:'${esc(family)}'">あアA</span><span class="font-name">${esc(label)}</span></div>`;
+  return `<div class="font-row ${family===cur?"active":""}" data-name="${esc(family.toLowerCase())}" data-family="${esc(family)}" onclick="pickFont(this.dataset.family)"><span class="font-name2" style="font-family:'${esc(family)}'">${esc(family)}</span></div>`;
 }
 function fontPickerHTML(cur){
   if (!fontPickerOpen) return "";
