@@ -343,7 +343,7 @@ async function loadLocalFonts(){
     fontPickerOpen = true;
     updateProperties();
   } catch (e) {
-    showToast("フォントへのアクセスが許可されませんでした");
+    showToast("Chromeのサイト設定で「ローカルフォント」を許可してください");
   }
 }
 async function ensureLocalFont(family){
