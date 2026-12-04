@@ -157,7 +157,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     <button class="rail-btn" data-tool="shape" id="shapeToolBtn" onclick="toggleShapePicker(event)"><span class="ic">◆</span><span class="lb">図形</span></button>
     <button class="rail-btn" data-tool="image" onclick="pickImage()"><span class="ic">▦</span><span class="lb">画像</span></button>
     <button class="rail-btn" data-tool="pen" onclick="setTool('pen')"><span class="ic">✎</span><span class="lb">ペン</span></button>
-    <button class="rail-btn" id="gridBtn" onclick="toggleGrid()"><span class="ic">⊞</span><span class="lb">グリッド</span></button>
     <div class="rail-sep"></div>
     <button class="rail-btn" id="undoBtn" onclick="undo()"><span class="ic">↶</span><span class="lb">戻す</span></button>
     <button class="rail-btn" id="redoBtn" onclick="redo()"><span class="ic">↷</span><span class="lb">進む</span></button>
@@ -199,6 +198,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
         <div class="sec-title">キャンバス</div>
         <div class="row"><span class="label">名前</span><input type="text" id="projectName" class="num" style="flex:1;text-align:left" value="" onchange="renameProject(this.value)"></div>
         <div class="row"><span class="label">背景色</span><input type="color" id="canvasBg" value="#ffffff" onchange="setCanvasBg(this.value)"><span class="hint">アートボードの色</span></div>
+        <div class="row"><span class="label">表示</span><div class="seg"><button id="bgPlainBtn" onclick="setBgMode('plain')">白紙</button><button id="bgGridBtn" onclick="setBgMode('grid')">グリッド</button></div></div>
         <div class="row"><span class="label">サイズ</span><input type="number" class="num" id="canvasW" value="1200" min="100" max="4000" style="flex:1"><span style="color:var(--muted);font-size:12px">×</span><input type="number" class="num" id="canvasH" value="800" min="100" max="4000" style="flex:1"><button class="btn" onclick="applyCanvasSize()">適用</button></div>
       </div>
       <div class="sec" id="properties"></div>
@@ -1166,56 +1166,76 @@ function applyCanvasSize(){
   canvas.setWidth(w); canvas.setHeight(h);
   applyZoom(); saveHistory();
 }
-/* ========= グリッド（スナップ） ========= */
+/* ========= 背景表示（白紙／グリッド）とスナップ ========= */
 const GRID_SIZE = 24;
-let gridOn = false;
-try{ gridOn = localStorage.getItem("inc-edit-grid") === "1"; }catch(e){}
+let bgMode = "plain";
+try{
+  bgMode = localStorage.getItem("inc-edit-bg") || (localStorage.getItem("inc-edit-grid") === "1" ? "grid" : "plain");
+}catch(e){}
 let suppressGrid = false;
-function syncGridBtn(){ const b = document.getElementById("gridBtn"); if(b) b.classList.toggle("active", gridOn); }
-function toggleGrid(){
-  gridOn = !gridOn;
-  try{ localStorage.setItem("inc-edit-grid", gridOn ? "1" : "0"); }catch(e){}
-  syncGridBtn(); canvas.renderAll();
-  showToast(gridOn ? "グリッドON（24pxに吸着）" : "グリッドOFF");
+function syncBgBtns(){
+  const p = document.getElementById("bgPlainBtn"), g = document.getElementById("bgGridBtn");
+  if(p) p.classList.toggle("on", bgMode === "plain");
+  if(g) g.classList.toggle("on", bgMode === "grid");
+}
+function setBgMode(mode){
+  bgMode = mode;
+  try{ localStorage.setItem("inc-edit-bg", mode); }catch(e){}
+  syncBgBtns(); canvas.renderAll();
 }
 canvas.on("object:moving", function(e){
-  if(!gridOn) return;
   const o = e.target;
-  o.set({ left: Math.round(o.left / GRID_SIZE) * GRID_SIZE, top: Math.round(o.top / GRID_SIZE) * GRID_SIZE });
+  if(bgMode === "grid"){
+    o.set({ left: Math.round(o.left / GRID_SIZE) * GRID_SIZE, top: Math.round(o.top / GRID_SIZE) * GRID_SIZE });
+  }
+  const br = o.getBoundingRect();
+  const T = 6;
+  let dx = 0, dy = 0;
+  if(Math.abs(br.left) <= T) dx = -br.left;
+  else if(Math.abs(br.left + br.width - canvasWidth) <= T) dx = canvasWidth - (br.left + br.width);
+  else if(Math.abs(br.left + br.width / 2 - canvasWidth / 2) <= T) dx = canvasWidth / 2 - (br.left + br.width / 2);
+  if(Math.abs(br.top) <= T) dy = -br.top;
+  else if(Math.abs(br.top + br.height - canvasHeight) <= T) dy = canvasHeight - (br.top + br.height);
+  else if(Math.abs(br.top + br.height / 2 - canvasHeight / 2) <= T) dy = canvasHeight / 2 - (br.top + br.height / 2);
+  if(dx || dy) o.set({ left: o.left + dx, top: o.top + dy });
 });
 canvas.on("after:render", function(){
-  if(!gridOn || suppressGrid) return;
-  const ctx = canvas.contextContainer; if(!ctx) return;
+  if(bgMode !== "grid" || suppressGrid) return;
+  const ctx = canvas.contextContainer; if(!ctx || !canvas.lowerCanvas) return;
   const vpt = canvas.viewportTransform;
-  const x0 = vpt[4], y0 = vpt[5];
-  const x1 = canvasWidth * vpt[0] + x0, y1 = canvasHeight * vpt[3] + y0;
+  const rx = canvas.lowerCanvas.width / canvas.getWidth();
+  const ry = canvas.lowerCanvas.height / canvas.getHeight();
+  const X = function(x){ return (x * vpt[0] + vpt[4]) * rx; };
+  const Y = function(y){ return (y * vpt[3] + vpt[5]) * ry; };
+  const x0 = X(0), x1 = X(canvasWidth), y0 = Y(0), y1 = Y(canvasHeight);
   ctx.save();
-  ctx.lineWidth = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.lineWidth = Math.max(1, rx);
   ctx.beginPath();
   for(let x = GRID_SIZE; x < canvasWidth; x += GRID_SIZE){
     if(x % (GRID_SIZE * 5) === 0) continue;
-    const sx = Math.round(x * vpt[0] + x0) + 0.5;
+    const sx = Math.round(X(x)) + 0.5;
     ctx.moveTo(sx, y0); ctx.lineTo(sx, y1);
   }
   for(let y = GRID_SIZE; y < canvasHeight; y += GRID_SIZE){
     if(y % (GRID_SIZE * 5) === 0) continue;
-    const sy = Math.round(y * vpt[3] + y0) + 0.5;
+    const sy = Math.round(Y(y)) + 0.5;
     ctx.moveTo(x0, sy); ctx.lineTo(x1, sy);
   }
   ctx.strokeStyle = "rgba(127,127,127,0.25)"; ctx.stroke();
   ctx.beginPath();
   for(let x = GRID_SIZE * 5; x < canvasWidth; x += GRID_SIZE * 5){
-    const sx = Math.round(x * vpt[0] + x0) + 0.5;
+    const sx = Math.round(X(x)) + 0.5;
     ctx.moveTo(sx, y0); ctx.lineTo(sx, y1);
   }
   for(let y = GRID_SIZE * 5; y < canvasHeight; y += GRID_SIZE * 5){
-    const sy = Math.round(y * vpt[3] + y0) + 0.5;
+    const sy = Math.round(Y(y)) + 0.5;
     ctx.moveTo(x0, sy); ctx.lineTo(x1, sy);
   }
   ctx.strokeStyle = "rgba(127,127,127,0.45)"; ctx.stroke();
   ctx.restore();
 });
-syncGridBtn();
+syncBgBtns();
 /* ========= 書き出し ========= */
 function openExport(){ document.getElementById("exportModal").classList.add("open"); }
 function closeExport(){ document.getElementById("exportModal").classList.remove("open"); }
