@@ -1546,6 +1546,7 @@ canvas.on("selection:cleared", updateUI);
 canvas.on("mouse:up", function(){ if(currentTool==="select" && !spacePan) updateUI(); });
 let lastActiveObj = undefined;
 setInterval(function(){
+  if(bgMode === "grid" && !canvas.backgroundImage) applyGridBackground();
   const o = canvas.getActiveObject() || null;
   document.body.dataset.act = o ? (o.type || "?") : "none";
   if(o !== lastActiveObj){ lastActiveObj = o; updateUI(); }
