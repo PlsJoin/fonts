@@ -14,10 +14,15 @@
 :root{--bg:#0a0a0b;--panel:#131315;--panel2:#1b1b1e;--panel3:#232327;--border:#26262c;--border2:#33333a;--text:#ececf1;--muted:#9c9ca6;--accent:#0d99ff;--accent-d:#0b85dd;--danger:#ff5c5c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh}
 button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:none}
 input,select,textarea{font-family:inherit;color:var(--text)}
-.app{display:flex;height:100vh;height:100dvh}
+.app{display:flex;flex:1;min-height:0}
+.topbar{height:42px;flex-shrink:0;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 12px;z-index:40}
+.topbar .tb-brand{font-size:13px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.topbar .tb-brand span{color:var(--accent)}
+.topbar .seg{flex:none;width:176px}
+.topbar .tb-label{font-size:11px;color:var(--muted)}
 /* ===== 左レール ===== */
 .rail{width:66px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;z-index:30;overflow-y:auto;overflow-x:hidden}
 .rail::-webkit-scrollbar{width:0}
@@ -147,6 +152,12 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 </style>
 </head>
 <body>
+<div class="topbar">
+  <div class="tb-brand"><span>✒</span> Inc Edit</div>
+  <div style="flex:1"></div>
+  <span class="tb-label">表示</span>
+  <div class="seg"><button id="bgPlainBtn" onclick="setBgMode('plain')">白紙</button><button id="bgGridBtn" onclick="setBgMode('grid')">グリッド</button></div>
+</div>
 <div class="app">
   <!-- 左レール -->
   <nav class="rail">
@@ -198,7 +209,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
         <div class="sec-title">キャンバス</div>
         <div class="row"><span class="label">名前</span><input type="text" id="projectName" class="num" style="flex:1;text-align:left" value="" onchange="renameProject(this.value)"></div>
         <div class="row"><span class="label">背景色</span><input type="color" id="canvasBg" value="#ffffff" onchange="setCanvasBg(this.value)"><span class="hint">アートボードの色</span></div>
-        <div class="row"><span class="label">表示</span><div class="seg"><button id="bgPlainBtn" onclick="setBgMode('plain')">白紙</button><button id="bgGridBtn" onclick="setBgMode('grid')">グリッド</button></div></div>
         <div class="row"><span class="label">サイズ</span><input type="number" class="num" id="canvasW" value="1200" min="100" max="4000" style="flex:1"><span style="color:var(--muted);font-size:12px">×</span><input type="number" class="num" id="canvasH" value="800" min="100" max="4000" style="flex:1"><button class="btn" onclick="applyCanvasSize()">適用</button></div>
       </div>
       <div class="sec" id="properties"></div>
@@ -356,11 +366,17 @@ function drawGridOverlay(){
   ctx.strokeStyle = "rgba(110,110,110,0.65)"; ctx.stroke();
 }
 syncBgBtns();
+let dragMoved = false;
 canvas.on("object:moving", function(e){
+  dragMoved = true;
+  if(bgMode !== "grid") return;
   const o = e.target;
-  if(bgMode === "grid"){
-    o.set({ left: Math.round(o.left / GRID_SIZE) * GRID_SIZE, top: Math.round(o.top / GRID_SIZE) * GRID_SIZE });
-  }
+  o.set({ left: Math.round(o.left / GRID_SIZE) * GRID_SIZE, top: Math.round(o.top / GRID_SIZE) * GRID_SIZE });
+});
+canvas.on("object:modified", function(e){
+  if(!dragMoved) return;
+  dragMoved = false;
+  const o = e.target;
   const br = o.getBoundingRect();
   const T = 10;
   let dx = 0, dy = 0;
@@ -370,7 +386,7 @@ canvas.on("object:moving", function(e){
   if(Math.abs(br.top) <= T) dy = -br.top;
   else if(Math.abs(br.top + br.height - canvasHeight) <= T) dy = canvasHeight - (br.top + br.height);
   else if(Math.abs(br.top + br.height / 2 - canvasHeight / 2) <= T) dy = canvasHeight / 2 - (br.top + br.height / 2);
-  if(dx || dy) o.set({ left: o.left + dx, top: o.top + dy });
+  if(dx || dy){ o.set({ left: o.left + dx, top: o.top + dy }); o.setCoords(); canvas.requestRenderAll(); }
 });
 syncBgBtns();
 
