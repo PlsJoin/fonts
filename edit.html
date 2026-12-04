@@ -361,7 +361,10 @@ canvas.on("object:moving", function(e){
   dragMoved = true;
   if(bgMode !== "grid") return;
   const o = e.target;
-  o.set({ left: Math.round(o.left / GRID_SIZE) * GRID_SIZE, top: Math.round(o.top / GRID_SIZE) * GRID_SIZE });
+  const br = o.getBoundingRect();
+  const dx = Math.round(br.left / GRID_SIZE) * GRID_SIZE - br.left;
+  const dy = Math.round(br.top / GRID_SIZE) * GRID_SIZE - br.top;
+  if(dx || dy) o.set({ left: o.left + dx, top: o.top + dy });
 });
 canvas.on("object:modified", function(e){
   if(!dragMoved) return;
