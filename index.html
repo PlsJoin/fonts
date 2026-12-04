@@ -19,7 +19,20 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
   .card{background:#131315;border:1px solid #26262c;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
   .thumb{aspect-ratio:3/2;background:#1b1b1e;border:1px solid #26262c;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9c9ca6;font-size:26px}
-  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb img{width:100%;height:100%;object-fit:contain;display:block}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:#131315;border:1px solid #33333a;border-radius:4px;padding:18px;width:min(430px,100%)}
+  .modal h2{font-size:15px;margin:0 0 12px}
+  .preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .preset-row .btn.active{background:#0d99ff;border-color:#0d99ff;color:#fff}
+  .size-inputs{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+  .size-inputs input{width:100%;height:32px;background:#1b1b1e;border:1px solid #33333a;border-radius:2px;color:#ececf1;font-size:13px;padding:0 8px;font-family:inherit}
+  .size-inputs span{color:#9c9ca6}
+  .preview-box{background:#0a0a0b;border:1px solid #26262c;height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+  .preview-rect{background:#fff;border:2px solid #0d99ff}
+  .preview-label{font-size:12px;color:#9c9ca6;text-align:center;margin-bottom:14px}
+  .modal .actions{display:flex;gap:8px;justify-content:flex-end}
   .name{font-size:14px;font-weight:700;word-break:break-all}
   .meta{font-size:11px;color:#9c9ca6}
   .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
@@ -51,7 +64,7 @@
 <body>
 <header>
   <div class="brand"><span>✒</span> Inc Edit <span style="color:#9c9ca6;font-size:12px;font-weight:600">インクエディタ</span></div>
-  <button class="btn primary" onclick="createProject()">＋ 新規プロジェクト</button>
+  <button class="btn primary" onclick="openSizeModal()">＋ 新規プロジェクト</button>
 </header>
 <main>
   <div class="install-hero" id="installHero">
@@ -69,18 +82,35 @@
   </div>
   <div class="sec">テンプレートから作る</div>
   <div class="tpl-row" id="tplGrid"></div>
-  <div class="sec">サイズを選んで作る</div>
-  <div class="sizes">
-    <button class="btn" onclick="createWithSize(1200, 800)">標準 1200×800</button>
-    <button class="btn" onclick="createWithSize(1080, 1080)">正方形 1080×1080</button>
-    <button class="btn" onclick="createWithSize(1920, 1080)">横長 1920×1080</button>
-    <button class="btn" onclick="createWithSize(512, 512)">アイコン 512×512</button>
-  </div>
   <div class="sec">プロジェクト</div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="emptyMsg" style="display:none">まだプロジェクトがありません。「新規プロジェクト」から始めましょう。</p>
   <p class="note">作品はこのブラウザの中に保存されます。ブラウザを変えると作品は引き継がれません。</p>
 </main>
+<div class="modal-bg" id="sizeModal">
+  <div class="modal">
+    <h2>新規プロジェクト</h2>
+    <div class="preset-row" id="presetRow">
+      <button class="btn active" data-w="1200" data-h="800" onclick="selectPreset(this)">標準 1200×800</button>
+      <button class="btn" data-w="1080" data-h="1080" onclick="selectPreset(this)">正方形 1080×1080</button>
+      <button class="btn" data-w="1920" data-h="1080" onclick="selectPreset(this)">横長 1920×1080</button>
+      <button class="btn" data-w="1280" data-h="720" onclick="selectPreset(this)">サムネ 1280×720</button>
+      <button class="btn" data-w="512" data-h="512" onclick="selectPreset(this)">アイコン 512×512</button>
+    </div>
+    <div class="size-inputs">
+      <input type="number" id="newW" value="1200" min="100" max="4000" oninput="updatePreview()">
+      <span>×</span>
+      <input type="number" id="newH" value="800" min="100" max="4000" oninput="updatePreview()">
+      <span>px</span>
+    </div>
+    <div class="preview-box"><div class="preview-rect" id="previewRect"></div></div>
+    <div class="preview-label" id="previewLabel">1200 × 800 px</div>
+    <div class="actions">
+      <button class="btn" onclick="closeSizeModal()">キャンセル</button>
+      <button class="btn primary" onclick="createFromModal()">この大きさで作る</button>
+    </div>
+  </div>
+</div>
 <script>
 const PROJECTS_KEY = "logo-maker-projects-v1";
 const LEGACY_KEY = "logo-maker-autosave-v1";
@@ -110,7 +140,7 @@ function render(){
     const size = p.data ? (p.data.width + " × " + p.data.height) : "新規";
     const thumb = p.thumb ? '<img src="' + p.thumb + '" alt="">' : '<div>▦</div>';
     return '<div class="card">' +
-      '<div class="thumb">' + thumb + '</div>' +
+      '<div class="thumb" id="pthumb-' + p.id + '">' + thumb + '</div>' +
       '<div class="name">' + esc(p.name) + '</div>' +
       '<div class="meta">' + fmtDate(p.updated) + ' ・ ' + size + '</div>' +
       '<div class="actions">' +
@@ -280,10 +310,56 @@ function createWithSize(w, h){
   projects.push(p); saveProjects();
   location.href = "edit.html?id=" + p.id;
 }
-function createProject(){
-  const p = { id: "p" + Date.now().toString(36), name: "無題のプロジェクト", updated: Date.now(), data: null, thumb: null };
-  projects.push(p); saveProjects();
-  location.href = "edit.html?id=" + p.id;
+function openSizeModal(){
+  document.getElementById("sizeModal").classList.add("open");
+  updatePreview();
+}
+function closeSizeModal(){ document.getElementById("sizeModal").classList.remove("open"); }
+document.getElementById("sizeModal").addEventListener("click", function(e){ if(e.target === this) closeSizeModal(); });
+function selectPreset(btn){
+  document.querySelectorAll("#presetRow .btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("newW").value = btn.dataset.w;
+  document.getElementById("newH").value = btn.dataset.h;
+  updatePreview();
+}
+function updatePreview(){
+  let w = Math.max(100, Math.min(4000, Number(document.getElementById("newW").value) || 1200));
+  let h = Math.max(100, Math.min(4000, Number(document.getElementById("newH").value) || 800));
+  const scale = Math.min(300 / w, 148 / h);
+  const rect = document.getElementById("previewRect");
+  rect.style.width = Math.max(8, Math.round(w * scale)) + "px";
+  rect.style.height = Math.max(8, Math.round(h * scale)) + "px";
+  document.getElementById("previewLabel").textContent = w + " × " + h + " px";
+}
+function createFromModal(){
+  const w = Math.max(100, Math.min(4000, Number(document.getElementById("newW").value) || 1200));
+  const h = Math.max(100, Math.min(4000, Number(document.getElementById("newH").value) || 800));
+  createWithSize(w, h);
+}
+function renderProjectThumbs(){
+  if(typeof fabric === "undefined") return;
+  projects.forEach(p => {
+    if(!p.data || !p.data.json) return;
+    if(p.thumb && p.thumbAt && p.thumbAt >= (p.updated || 0)) return;
+    try{
+      const el = document.createElement("canvas");
+      const fc = new fabric.Canvas(el, { enableRetinaScaling: false });
+      const w = p.data.width || 1200, h = p.data.height || 800;
+      fc.setWidth(w); fc.setHeight(h);
+      fc.setBackgroundColor(p.data.bg || "#ffffff");
+      fc.loadFromJSON(p.data.json, function(){
+        try{
+          fc.renderAll();
+          const url = fc.toDataURL({ format: "jpeg", quality: 0.8, multiplier: Math.min(1, 460 / w) });
+          p.thumb = url; p.thumbAt = Date.now(); saveProjects();
+          const box = document.getElementById("pthumb-" + p.id);
+          if(box) box.innerHTML = '<img src="' + url + '" alt="">';
+        }catch(e){}
+        try{ fc.dispose(); }catch(e){}
+      });
+    }catch(e){}
+  });
 }
 function renameProject(id){
   const p = projects.find(x => x.id === id); if(!p) return;
@@ -319,8 +395,8 @@ if(isStandalone()){ const h = document.getElementById("installHero"); if(h) h.st
 window.addEventListener("appinstalled", function(){ const h = document.getElementById("installHero"); if(h) h.style.display = "none"; });
 render();
 renderTemplates();
-if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(renderTemplateThumbs, 80); }); }
-else if(typeof fabric !== "undefined"){ renderTemplateThumbs(); }
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(function(){ renderTemplateThumbs(); renderProjectThumbs(); }, 80); }); }
+else if(typeof fabric !== "undefined"){ renderTemplateThumbs(); renderProjectThumbs(); }
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>

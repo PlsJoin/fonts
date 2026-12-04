@@ -157,6 +157,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     <button class="rail-btn" data-tool="shape" id="shapeToolBtn" onclick="toggleShapePicker(event)"><span class="ic">◆</span><span class="lb">図形</span></button>
     <button class="rail-btn" data-tool="image" onclick="pickImage()"><span class="ic">▦</span><span class="lb">画像</span></button>
     <button class="rail-btn" data-tool="pen" onclick="setTool('pen')"><span class="ic">✎</span><span class="lb">ペン</span></button>
+    <button class="rail-btn" id="gridBtn" onclick="toggleGrid()"><span class="ic">⊞</span><span class="lb">グリッド</span></button>
     <div class="rail-sep"></div>
     <button class="rail-btn" id="undoBtn" onclick="undo()"><span class="ic">↶</span><span class="lb">戻す</span></button>
     <button class="rail-btn" id="redoBtn" onclick="redo()"><span class="ic">↷</span><span class="lb">進む</span></button>
@@ -243,6 +244,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
         <option value="jpeg">JPG</option>
         <option value="webp">WebP</option>
         <option value="svg">SVG</option>
+        <option value="pdf">PDF</option>
       </select>
     </div>
     <div class="row"><span class="label">倍率</span>
@@ -1164,31 +1166,108 @@ function applyCanvasSize(){
   canvas.setWidth(w); canvas.setHeight(h);
   applyZoom(); saveHistory();
 }
+/* ========= グリッド（スナップ） ========= */
+const GRID_SIZE = 24;
+let gridOn = false;
+try{ gridOn = localStorage.getItem("inc-edit-grid") === "1"; }catch(e){}
+let suppressGrid = false;
+function syncGridBtn(){ const b = document.getElementById("gridBtn"); if(b) b.classList.toggle("active", gridOn); }
+function toggleGrid(){
+  gridOn = !gridOn;
+  try{ localStorage.setItem("inc-edit-grid", gridOn ? "1" : "0"); }catch(e){}
+  syncGridBtn(); canvas.renderAll();
+  showToast(gridOn ? "グリッドON（24pxに吸着）" : "グリッドOFF");
+}
+canvas.on("object:moving", function(e){
+  if(!gridOn) return;
+  const o = e.target;
+  o.set({ left: Math.round(o.left / GRID_SIZE) * GRID_SIZE, top: Math.round(o.top / GRID_SIZE) * GRID_SIZE });
+});
+canvas.on("after:render", function(){
+  if(!gridOn || suppressGrid) return;
+  const ctx = canvas.contextContainer; if(!ctx) return;
+  const vpt = canvas.viewportTransform;
+  const x0 = vpt[4], y0 = vpt[5];
+  const x1 = canvasWidth * vpt[0] + x0, y1 = canvasHeight * vpt[3] + y0;
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let x = GRID_SIZE; x < canvasWidth; x += GRID_SIZE){
+    if(x % (GRID_SIZE * 5) === 0) continue;
+    const sx = Math.round(x * vpt[0] + x0) + 0.5;
+    ctx.moveTo(sx, y0); ctx.lineTo(sx, y1);
+  }
+  for(let y = GRID_SIZE; y < canvasHeight; y += GRID_SIZE){
+    if(y % (GRID_SIZE * 5) === 0) continue;
+    const sy = Math.round(y * vpt[3] + y0) + 0.5;
+    ctx.moveTo(x0, sy); ctx.lineTo(x1, sy);
+  }
+  ctx.strokeStyle = "rgba(127,127,127,0.25)"; ctx.stroke();
+  ctx.beginPath();
+  for(let x = GRID_SIZE * 5; x < canvasWidth; x += GRID_SIZE * 5){
+    const sx = Math.round(x * vpt[0] + x0) + 0.5;
+    ctx.moveTo(sx, y0); ctx.lineTo(sx, y1);
+  }
+  for(let y = GRID_SIZE * 5; y < canvasHeight; y += GRID_SIZE * 5){
+    const sy = Math.round(y * vpt[3] + y0) + 0.5;
+    ctx.moveTo(x0, sy); ctx.lineTo(x1, sy);
+  }
+  ctx.strokeStyle = "rgba(127,127,127,0.45)"; ctx.stroke();
+  ctx.restore();
+});
+syncGridBtn();
 /* ========= 書き出し ========= */
 function openExport(){ document.getElementById("exportModal").classList.add("open"); }
 function closeExport(){ document.getElementById("exportModal").classList.remove("open"); }
 document.getElementById("exportModal").addEventListener("click", function(e){ if(e.target===this) closeExport(); });
+function makePdfBlob(jpegDataUrl, pageW, pageH, imgW, imgH){
+  const bin = atob(jpegDataUrl.split(",")[1]);
+  const parts = []; const offsets = [0]; let offset = 0;
+  function add(s){ parts.push(s); offset += s.length; }
+  add("%PDF-1.4\n");
+  offsets[1] = offset; add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  offsets[2] = offset; add("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  offsets[3] = offset; add("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  offsets[4] = offset; add("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + imgW + " /Height " + imgH + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + bin.length + " >>\nstream\n");
+  add(bin); add("\nendstream\nendobj\n");
+  const content = "q\n" + pageW + " 0 0 " + pageH + " 0 0 cm\n/Im0 Do\nQ\n";
+  offsets[5] = offset; add("5 0 obj\n<< /Length " + content.length + " >>\nstream\n" + content + "endstream\nendobj\n");
+  const xrefPos = offset;
+  let xref = "xref\n0 6\n0000000000 65535 f \n";
+  for(let i = 1; i <= 5; i++) xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  add(xref);
+  add("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  const full = parts.join("");
+  const bytes = new Uint8Array(full.length);
+  for(let i = 0; i < full.length; i++) bytes[i] = full.charCodeAt(i) & 0xff;
+  return new Blob([bytes], { type: "application/pdf" });
+}
 function downloadPNG(){
   const format = document.getElementById("exportFormat").value;
   const scale = Number(document.getElementById("exportScale").value)||2;
   const transparent = document.getElementById("transparentBg").checked;
   const oldZoom = zoom;
+  suppressGrid = true;
   canvas.setZoom(1); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
   canvas.discardActiveObject(); canvas.renderAll();
   const oldBg = canvas.backgroundColor;
-  if(transparent) canvas.backgroundColor = null;
+  if(transparent && format !== "pdf") canvas.backgroundColor = null;
   let url, name;
   if(format === "svg"){
     const blob = new Blob([canvas.toSVG()], { type: "image/svg+xml" });
     url = URL.createObjectURL(blob); name = "incedit.svg";
+  } else if(format === "pdf"){
+    const imgUrl = canvas.toDataURL({ format: "jpeg", quality: 0.92, multiplier: scale });
+    const blob = makePdfBlob(imgUrl, canvasWidth, canvasHeight, Math.round(canvasWidth * scale), Math.round(canvasHeight * scale));
+    url = URL.createObjectURL(blob); name = "incedit.pdf";
   } else {
     url = canvas.toDataURL({ format: format, multiplier: scale });
     name = "incedit." + (format === "jpeg" ? "jpg" : format);
   }
   canvas.backgroundColor = oldBg;
-  zoom = oldZoom; applyZoom(); canvas.renderAll();
+  zoom = oldZoom; applyZoom(); suppressGrid = false; canvas.renderAll();
   const a = document.createElement("a"); a.href = url; a.download = name; a.click();
-  if(format === "svg") setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  if(format === "svg" || format === "pdf") setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   closeExport();
 }
 /* ========= 右クリックメニュー ========= */
@@ -1344,21 +1423,29 @@ function renameProject(v){
   const inp = document.getElementById("projectName"); if(inp) inp.value = proj.name;
 }
 function captureThumb(){
+  suppressGrid = true;
   try{
     const oldZoom = zoom;
     canvas.setZoom(1); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
     canvas.discardActiveObject(); canvas.renderAll();
     const url = canvas.toDataURL({ format: "jpeg", quality: 0.72, multiplier: Math.min(1, 300 / canvasWidth) });
-    zoom = oldZoom; applyZoom(); canvas.renderAll();
+    zoom = oldZoom; applyZoom(); suppressGrid = false; canvas.renderAll();
     return url;
-  }catch(e){ return null; }
+  }catch(e){ suppressGrid = false; return null; }
+}
+function refreshThumb(){
+  const proj = currentProject(); if(!proj) return;
+  const t = captureThumb();
+  if(t){ proj.thumb = t; proj.thumbAt = Date.now(); saveProjects(); }
 }
 function goHome(){
   saveProject();
-  const proj = currentProject();
-  if(proj){ const t = captureThumb(); if(t){ proj.thumb = t; saveProjects(); } }
+  refreshThumb();
   location.href = "index.html";
 }
+window.addEventListener("beforeunload", function(){
+  try{ saveProject(); refreshThumb(); }catch(e){}
+});
 function saveProject(){
   try{
     const data = {
