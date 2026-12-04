@@ -314,56 +314,46 @@ function syncBgBtns(){
 function setBgMode(mode){
   bgMode = mode;
   try{ localStorage.setItem("inc-edit-bg", mode); }catch(e){}
-  syncBgBtns(); canvas.renderAll(); drawGridOverlay();
+  syncBgBtns(); applyGridBackground();
 }
-const gridOverlay = document.createElement("canvas");
-gridOverlay.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;";
-if(canvas.upperCanvas && canvas.upperCanvas.parentNode) canvas.upperCanvas.parentNode.insertBefore(gridOverlay, canvas.upperCanvas);
-function drawGridOverlay(){
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvasWidth * zoom, h = canvasHeight * zoom;
-  gridOverlay.style.width = w + "px";
-  gridOverlay.style.height = h + "px";
-  gridOverlay.width = Math.max(1, Math.round(w * dpr));
-  gridOverlay.height = Math.max(1, Math.round(h * dpr));
-  const ctx = gridOverlay.getContext("2d");
-  ctx.clearRect(0, 0, gridOverlay.width, gridOverlay.height);
-  if(bgMode !== "grid") return;
-  const step = GRID_SIZE * zoom * dpr;
-  if(step < 4) return;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  let n = 0;
-  for(let px = step; px < gridOverlay.width; px += step){
-    n++;
-    if(n % 5 === 0) continue;
-    const x = Math.round(px) + 0.5;
-    ctx.moveTo(x, 0); ctx.lineTo(x, gridOverlay.height);
+function makeGridImage(){
+  const c = document.createElement("canvas");
+  c.width = canvasWidth; c.height = canvasHeight;
+  const x = c.getContext("2d");
+  x.lineWidth = 1;
+  x.beginPath();
+  for(let gx = GRID_SIZE; gx < canvasWidth; gx += GRID_SIZE){
+    if(gx % (GRID_SIZE * 5) === 0) continue;
+    x.moveTo(gx + 0.5, 0); x.lineTo(gx + 0.5, canvasHeight);
   }
-  n = 0;
-  for(let py = step; py < gridOverlay.height; py += step){
-    n++;
-    if(n % 5 === 0) continue;
-    const y = Math.round(py) + 0.5;
-    ctx.moveTo(0, y); ctx.lineTo(gridOverlay.width, y);
+  for(let gy = GRID_SIZE; gy < canvasHeight; gy += GRID_SIZE){
+    if(gy % (GRID_SIZE * 5) === 0) continue;
+    x.moveTo(0, gy + 0.5); x.lineTo(canvasWidth, gy + 0.5);
   }
-  ctx.strokeStyle = "rgba(110,110,110,0.4)"; ctx.stroke();
-  ctx.beginPath();
-  n = 0;
-  for(let px = step; px < gridOverlay.width; px += step){
-    n++;
-    if(n % 5 !== 0) continue;
-    const x = Math.round(px) + 0.5;
-    ctx.moveTo(x, 0); ctx.lineTo(x, gridOverlay.height);
+  x.strokeStyle = "rgba(110,110,110,0.35)"; x.stroke();
+  x.beginPath();
+  for(let gx = GRID_SIZE * 5; gx < canvasWidth; gx += GRID_SIZE * 5){
+    x.moveTo(gx + 0.5, 0); x.lineTo(gx + 0.5, canvasHeight);
   }
-  n = 0;
-  for(let py = step; py < gridOverlay.height; py += step){
-    n++;
-    if(n % 5 !== 0) continue;
-    const y = Math.round(py) + 0.5;
-    ctx.moveTo(0, y); ctx.lineTo(gridOverlay.width, y);
+  for(let gy = GRID_SIZE * 5; gy < canvasHeight; gy += GRID_SIZE * 5){
+    x.moveTo(0, gy + 0.5); x.lineTo(canvasWidth, gy + 0.5);
   }
-  ctx.strokeStyle = "rgba(110,110,110,0.65)"; ctx.stroke();
+  x.strokeStyle = "rgba(110,110,110,0.55)"; x.stroke();
+  return new fabric.Image(c);
+}
+function applyGridBackground(){
+  if(bgMode === "grid"){
+    canvas.setBackgroundImage(makeGridImage(), canvas.renderAll.bind(canvas));
+  } else {
+    canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
+  }
+}
+function canvasToJSON(){
+  const bg = canvas.backgroundImage;
+  if(bgMode === "grid" && bg) canvas.backgroundImage = null;
+  const json = canvas.toJSON(JSON_PROPS);
+  if(bgMode === "grid" && bg) canvas.backgroundImage = bg;
+  return json;
 }
 syncBgBtns();
 let dragMoved = false;
@@ -1149,7 +1139,7 @@ function deleteLayerObj(obj){
 function saveHistory(){
   if(isLoadingHistory) return;
   normalizeTextStyles();
-  const json = JSON.stringify(canvas.toJSON(JSON_PROPS));
+  const json = JSON.stringify(canvasToJSON());
   history = history.slice(0, historyIndex+1);
   history.push(json);
   if(history.length > 60) history.shift();
@@ -1161,6 +1151,7 @@ function loadHistory(json){
   canvas.loadFromJSON(json, function(){
     canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); if(o.strokeImageSrc) applyStrokeImage(o); });
     normalizeTextStyles();
+    applyGridBackground();
     canvas.renderAll(); isLoadingHistory = false; updateUI();
   });
 }
@@ -1201,7 +1192,6 @@ function applyZoom(){
   const wrap = document.getElementById("canvasWrap");
   if(wrap){ wrap.style.width = (canvasWidth*zoom)+"px"; wrap.style.height = (canvasHeight*zoom)+"px"; }
   document.getElementById("zoomValue").textContent = Math.round(zoom*100)+"%";
-  drawGridOverlay();
 }
 function changeZoom(d){ zoom += d; zoom = Math.max(0.1, Math.min(3, zoom)); applyZoom(); }
 let spacePan = false, dragPan = null, panX = 0, panY = 0;
@@ -1266,7 +1256,7 @@ function applyCanvasSize(){
   const h = Math.max(100, Math.min(4000, Number(document.getElementById("canvasH").value)||800));
   canvasWidth = w; canvasHeight = h;
   canvas.setWidth(w); canvas.setHeight(h);
-  applyZoom(); saveHistory();
+  applyZoom(); applyGridBackground(); saveHistory();
 }
 /* ========= 書き出し ========= */
 function openExport(){ document.getElementById("exportModal").classList.add("open"); }
@@ -1303,6 +1293,8 @@ function downloadPNG(){
   canvas.setZoom(1); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
   canvas.discardActiveObject(); canvas.renderAll();
   const oldBg = canvas.backgroundColor;
+  const oldBgImg = canvas.backgroundImage;
+  if(oldBgImg) canvas.backgroundImage = null;
   if(transparent && format !== "pdf") canvas.backgroundColor = null;
   let url, name;
   if(format === "svg"){
@@ -1317,6 +1309,7 @@ function downloadPNG(){
     name = "incedit." + (format === "jpeg" ? "jpg" : format);
   }
   canvas.backgroundColor = oldBg;
+  if(oldBgImg) canvas.backgroundImage = oldBgImg;
   zoom = oldZoom; applyZoom(); suppressGrid = false; canvas.renderAll();
   const a = document.createElement("a"); a.href = url; a.download = name; a.click();
   if(format === "svg" || format === "pdf") setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
@@ -1426,6 +1419,7 @@ function newProject(){
   if(!confirm("今の作品を消して、まっさらな状態から始めますか？")) return;
   isLoadingHistory = true;
   canvas.clear(); canvas.setBackgroundColor("#ffffff", canvas.renderAll.bind(canvas));
+  applyGridBackground();
   document.getElementById("canvasBg").value = "#ffffff";
   isLoadingHistory = false;
   history = []; historyIndex = -1;
@@ -1476,14 +1470,18 @@ function renameProject(v){
 }
 function captureThumb(){
   suppressGrid = true;
+  let oldBgImg = null;
   try{
     const oldZoom = zoom;
     canvas.setZoom(1); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
     canvas.discardActiveObject(); canvas.renderAll();
+    oldBgImg = canvas.backgroundImage;
+    if(oldBgImg) canvas.backgroundImage = null;
     const url = canvas.toDataURL({ format: "jpeg", quality: 0.72, multiplier: Math.min(1, 300 / canvasWidth) });
+    if(oldBgImg) canvas.backgroundImage = oldBgImg;
     zoom = oldZoom; applyZoom(); suppressGrid = false; canvas.renderAll();
     return url;
-  }catch(e){ suppressGrid = false; return null; }
+  }catch(e){ if(oldBgImg) canvas.backgroundImage = oldBgImg; suppressGrid = false; return null; }
 }
 function refreshThumb(){
   const proj = currentProject(); if(!proj) return;
@@ -1501,7 +1499,7 @@ window.addEventListener("beforeunload", function(){
 function saveProject(){
   try{
     const data = {
-      json: canvas.toJSON(JSON_PROPS),
+      json: canvasToJSON(),
       width: canvasWidth, height: canvasHeight,
       bg: typeof canvas.backgroundColor==="string" ? canvas.backgroundColor : "#ffffff"
     };
@@ -1527,6 +1525,7 @@ function saveProject(){
     canvas.loadFromJSON(data.json, function(){
       try{
         canvas.setBackgroundColor(data.bg || "#ffffff", canvas.renderAll.bind(canvas));
+        applyGridBackground();
         canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); if(o.strokeImageSrc) applyStrokeImage(o); });
         normalizeTextStyles();
         canvas.renderAll();
@@ -1534,7 +1533,7 @@ function saveProject(){
       isLoadingHistory = false;
       history = []; historyIndex = -1; saveHistory(); updateUI();
     });
-  } else { saveHistory(); updateUI(); }
+  } else { applyGridBackground(); saveHistory(); updateUI(); }
   }catch(e){ isLoadingHistory = false; }
 })();
 canvas.on("object:added", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
