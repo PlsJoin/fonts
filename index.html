@@ -47,11 +47,20 @@
   .sec:first-child{margin-top:0}
   .desc{font-size:11px;color:#9c9ca6;line-height:1.5}
   .sizes{display:flex;gap:8px;flex-wrap:wrap}
-  .tpl-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
-  .tpl-row .card{min-width:228px;max-width:228px;scroll-snap-align:start}
-  .tpl-row .thumb{font-size:20px;font-weight:700;padding:6px;text-align:center}
-  .tpl-row .thumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .tpl-row .thumb img{object-fit:contain}
+  .tpl-open{width:100%;padding:16px;background:#131315;border:1px solid #33333a;border-radius:4px;color:#ececf1;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;text-align:left}
+  .tpl-open:hover{background:#1b1b1e;border-color:#0d99ff}
+  .tpl-open span{color:#9c9ca6;font-weight:600;font-size:12px;margin-left:8px}
+  .tpl-bg{align-items:stretch;justify-content:stretch;padding:0}
+  .tpl-modal{background:#0a0a0b;width:100%;height:100%;display:flex;flex-direction:column;padding:18px 20px}
+  .tpl-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .tpl-title{font-size:16px;font-weight:800;margin-right:4px}
+  .tpl-head input{flex:1;min-width:180px;height:34px;background:#1b1b1e;border:1px solid #33333a;border-radius:2px;color:#ececf1;font-size:13px;padding:0 10px;font-family:inherit}
+  .tpl-chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .chip{height:29px;padding:0 13px;background:#232327;border:1px solid #33333a;border-radius:999px;font-size:12px;color:#ececf1;cursor:pointer;font-family:inherit}
+  .chip.on{background:#0d99ff;border-color:#0d99ff;color:#fff}
+  .tpl-scroll{overflow-y:auto;flex:1;padding-bottom:10px}
+  .tpl-scroll .thumb{font-size:20px;font-weight:700;padding:6px;text-align:center}
+  .tpl-scroll .thumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .install-hero{display:flex;align-items:center;gap:16px;background:#0d99ff;color:#fff;border-radius:4px;padding:18px 20px;margin-bottom:8px;flex-wrap:wrap}
   .install-hero .ih-title{font-size:19px;font-weight:800;margin-bottom:4px}
   .install-hero .ih-text{font-size:12.5px;line-height:1.6;opacity:.95}
@@ -81,12 +90,26 @@
     ・iPhone（Safari）：共有ボタン →「ホーム画面に追加」
   </div>
   <div class="sec">テンプレートから作る</div>
-  <div class="tpl-row" id="tplGrid"></div>
+  <button class="tpl-open" onclick="openTplBrowser()">テンプレートを見る<span id="tplCount"></span></button>
   <div class="sec">プロジェクト</div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="emptyMsg" style="display:none">まだプロジェクトがありません。「新規プロジェクト」から始めましょう。</p>
   <p class="note">作品はこのブラウザの中に保存されます。ブラウザを変えると作品は引き継がれません。</p>
 </main>
+<div class="modal-bg tpl-bg" id="tplBrowser">
+  <div class="tpl-modal">
+    <div class="tpl-head">
+      <div class="tpl-title">テンプレート</div>
+      <input id="tplSearch" type="text" placeholder="検索（名前・キーワード）" oninput="renderTemplates()">
+      <button class="btn" onclick="closeTplBrowser()">閉じる</button>
+    </div>
+    <div class="tpl-chips" id="tplChips"></div>
+    <div class="tpl-scroll">
+      <div class="grid" id="tplGrid"></div>
+      <p class="empty" id="tplEmpty" style="display:none">見つかりませんでした</p>
+    </div>
+  </div>
+</div>
 <div class="modal-bg" id="sizeModal">
   <div class="modal">
     <h2>新規プロジェクト</h2>
@@ -270,20 +293,156 @@ const TEMPLATES = [
     ]
   }
 ];
+const TPL_CATS_SEED = ["ロゴ","アイコン","ポスター","ロゴ","ロゴ","ロゴ","ロゴ","ポスター","アイコン","サムネ","ロゴ","ポスター"];
+TEMPLATES.forEach((t, i) => { if(!t.cat) t.cat = TPL_CATS_SEED[i] || "その他"; if(!t.tags) t.tags = ""; });
+const GOLD_GRAD = { type: "linear", gradientUnits: "pixels", coords: { x1: 0, y1: 0, x2: 0, y2: 190 }, colorStops: [ { offset: 0, color: "#f7e08b" }, { offset: 0.5, color: "#c9a227" }, { offset: 1, color: "#f2e2ac" } ] };
+TEMPLATES.push(
+  {
+    name: "異世界ファンタジー", desc: "金の二重枠と明朝の大きなタイトル。異世界転生風ロゴ", cat: "ロゴ", tags: "異世界 転生 ファンタジー 金 ロゴ 物語", w: 1200, h: 800, bg: "#101623",
+    pv: { text: "異世界転生", font: "Kaisei Tokumin", color: "#e8c87a", bg: "#101623" },
+    objects: [
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 400, width: 1120, height: 720, fill: "transparent", stroke: "#c9a86a", strokeWidth: 2, customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 400, width: 1080, height: 680, fill: "transparent", stroke: "#7a6538", strokeWidth: 1, customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 208, width: 900, fontSize: 24, fontFamily: "Zen Kaku Gothic New", fill: "#c9a86a", charSpacing: 800, text: "ISEKAI FANTASY", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 395, width: 1060, fontSize: 168, fontFamily: "Kaisei Tokumin", fontWeight: "800", fill: GOLD_GRAD, text: "異世界転生", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 455, top: 540, width: 240, height: 2, fill: "#c9a86a", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 745, top: 540, width: 240, height: 2, fill: "#c9a86a", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 540, width: 13, height: 13, angle: 45, fill: "#c9a86a", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 592, width: 800, fontSize: 28, fontFamily: "Zen Kaku Gothic New", fill: "#e8ddc0", charSpacing: 500, text: "- ISEKAI TENSEI -", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "サイバーパンク", desc: "ズレ重ねのグリッチ文字。近未来・ゲーム系に", cat: "ロゴ", tags: "サイバー ネオン グリッチ ゲーム 近未来", w: 1200, h: 800, bg: "#0a0a12",
+    pv: { text: "CYBER", font: "Dela Gothic One", color: "#ffffff", bg: "#0a0a12" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 586, top: 386, width: 1000, fontSize: 180, fontFamily: "Dela Gothic One", fill: "#ff2d95", text: "CYBER", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 614, top: 414, width: 1000, fontSize: 180, fontFamily: "Dela Gothic One", fill: "#00e5ff", opacity: 0.85, text: "CYBER", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 400, width: 1000, fontSize: 180, fontFamily: "Dela Gothic One", fill: "#ffffff", text: "CYBER", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 548, width: 800, fontSize: 34, fontFamily: "Zen Kaku Gothic New", fill: "#9be7ff", charSpacing: 600, text: "サイバーパンク", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 480, top: 620, width: 90, height: 8, fill: "#ff2d95", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 590, top: 620, width: 90, height: 8, fill: "#00e5ff", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 700, top: 620, width: 90, height: 8, fill: "#ffffff", customType: "shape", customName: "図形" }
+    ]
+  },
+  {
+    name: "ゴールド高級", desc: "黒に金のセリフ体。ブランド・高級感のロゴ", cat: "ロゴ", tags: "高級 金 黒 ブランド セリフ", w: 1200, h: 800, bg: "#0c0c0c",
+    pv: { text: "LUXE", font: "Noto Serif JP", color: "#d8b25c", bg: "#0c0c0c" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 375, width: 1000, fontSize: 128, fontFamily: "Noto Serif JP", fontWeight: "900", fill: GOLD_GRAD, charSpacing: 300, text: "LUXE", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 320, top: 478, width: 190, height: 1, fill: "#c9a86a", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 880, top: 478, width: 190, height: 1, fill: "#c9a86a", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 478, width: 460, fontSize: 21, fontFamily: "Zen Kaku Gothic New", fill: "#b8a888", charSpacing: 500, text: "TOKYO EST.2026", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "スポーツチーム", desc: "斜めの太字とスピードライン。チームロゴに", cat: "ロゴ", tags: "スポーツ チーム 斜体 部活", w: 1200, h: 800, bg: "#12284c",
+    pv: { text: "FALCONS", font: "Dela Gothic One", color: "#ffffff", bg: "#12284c" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 368, width: 1060, fontSize: 148, fontFamily: "Dela Gothic One", fill: "#ffffff", skewX: -12, text: "FALCONS", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 492, width: 720, height: 26, angle: -4, fill: "#ffb020", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 534, width: 560, height: 9, angle: -4, fill: "#e60012", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 596, width: 700, fontSize: 26, fontFamily: "Zen Kaku Gothic New", fill: "#cfe0ff", charSpacing: 500, text: "SPORTS CLUB", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "和モダン縦書き", desc: "縦書きの明朝と赤い丸。ポスターや看板に", cat: "ポスター", tags: "和風 縦書き 明朝 日本", w: 800, h: 1000, bg: "#f7f3ea",
+    pv: { text: "和", font: "Shippori Mincho", color: "#1a1a1a", bg: "#f7f3ea" },
+    objects: [
+      { type: "circle", originX: "center", originY: "center", left: 235, top: 300, radius: 92, fill: "#c0392b", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 235, top: 478, width: 330, fontSize: 23, fontFamily: "Zen Kaku Gothic New", fill: "#666666", charSpacing: 400, text: "JAPANESE MODERN", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 565, top: 440, width: 150, fontSize: 118, fontFamily: "Shippori Mincho", fill: "#1a1a1a", text: "和モダン", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 400, top: 872, width: 520, height: 2, fill: "#1a1a1a", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 400, top: 916, width: 600, fontSize: 22, fontFamily: "Shippori Mincho", fill: "#888888", charSpacing: 300, text: "伝統と現代のあいだ", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "キラキラアイドル", desc: "ピンクと星のポップなデザイン。SNS画像に", cat: "SNS", tags: "アイドル キラキラ かわいい ピンク 星", w: 1200, h: 800, bg: "#ffeef7",
+    pv: { text: "きらきら", font: "Hachi Maru Pop", color: "#ff5da2", bg: "#ffeef7" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 175, top: 175, width: 120, fontSize: 62, fontFamily: "Zen Kaku Gothic New", fill: "#ffb3d9", text: "★", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 1025, top: 215, width: 140, fontSize: 84, fontFamily: "Zen Kaku Gothic New", fill: "#ffd166", text: "★", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 955, top: 610, width: 110, fontSize: 54, fontFamily: "Zen Kaku Gothic New", fill: "#ffb3d9", text: "★", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 205, top: 625, width: 100, fontSize: 44, fontFamily: "Zen Kaku Gothic New", fill: "#ffd166", text: "★", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 380, width: 900, fontSize: 132, fontFamily: "Hachi Maru Pop", fill: "#ff5da2", text: "きらきら", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 512, width: 700, fontSize: 28, fontFamily: "M PLUS Rounded 1c", fontWeight: "700", fill: "#c2185b", charSpacing: 400, text: "KIRAKIRA STAGE", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "バンドロゴ", desc: "黒×赤のロックなロゴ。バンドやイベントに", cat: "ロゴ", tags: "バンド ロック 音楽 黒 赤", w: 1200, h: 800, bg: "#0d0d0d",
+    pv: { text: "REVOLT", font: "RocknRoll One", color: "#e60012", bg: "#0d0d0d" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 385, width: 1040, fontSize: 148, fontFamily: "RocknRoll One", fill: "#e60012", skewX: -6, text: "REVOLT", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 512, width: 520, height: 6, angle: -3, fill: "#ffffff", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 555, top: 538, width: 380, height: 6, angle: -3, fill: "#555555", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 596, width: 700, fontSize: 25, fontFamily: "Zen Kaku Gothic New", fill: "#cccccc", charSpacing: 600, text: "LOUD ROCK BAND", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "セール広告", desc: "黄色×赤のド派手なセール告知", cat: "ポスター", tags: "セール 広告 安売り お知らせ", w: 1000, h: 800, bg: "#ffe600",
+    pv: { text: "SALE", font: "Dela Gothic One", color: "#e60012", bg: "#ffe600" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 300, width: 900, fontSize: 210, fontFamily: "Dela Gothic One", fill: "#e60012", text: "SALE", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 505, width: 900, fontSize: 92, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#111111", text: "最大50%OFF", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 752, width: 1000, height: 96, fill: "#111111", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 752, width: 800, fontSize: 40, fontFamily: "Zen Kaku Gothic New", fontWeight: "700", fill: "#ffffff", charSpacing: 300, text: "12/25 まで", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "SNSヘッダー", desc: "プロフィール用ヘッダー。アイコンと名前の配置", cat: "SNS", tags: "ヘッダー SNS プロフィール X", w: 1500, h: 500, bg: "#1b1b1e",
+    pv: { text: "NAME", font: "Zen Kaku Gothic New", color: "#ffffff", bg: "#1b1b1e" },
+    objects: [
+      { type: "rect", originX: "center", originY: "center", left: 750, top: 5, width: 1500, height: 10, fill: "#0d99ff", customType: "shape", customName: "図形" },
+      { type: "circle", originX: "center", originY: "center", left: 185, top: 250, radius: 92, fill: "#0d99ff", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 185, top: 250, width: 160, fontSize: 84, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#ffffff", text: "Y", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 790, top: 218, width: 1000, fontSize: 92, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#ffffff", text: "YOUR NAME", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 790, top: 318, width: 1000, fontSize: 33, fontFamily: "Zen Kaku Gothic New", fill: "#9c9ca6", text: "@your_id ・ ゲーム配信", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  },
+  {
+    name: "ホラーサムネ", desc: "赤い滲み文字のホラー系サムネ", cat: "サムネ", tags: "ホラー 怖い ゲーム 実況", w: 1280, h: 720, bg: "#050505",
+    pv: { text: "絶対", font: "New Tegomin", color: "#e60012", bg: "#050505" },
+    objects: [
+      { type: "textbox", originX: "center", originY: "center", left: 640, top: 322, width: 1150, fontSize: 118, fontFamily: "New Tegomin", fill: "#e60012", shadow: { color: "#e60012", blur: 26, offsetX: 0, offsetY: 0 }, text: "絶対に開けるな", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 640, top: 478, width: 800, fontSize: 34, fontFamily: "Zen Kaku Gothic New", fill: "#aaaaaa", charSpacing: 300, text: "ホラーゲーム実況", textAlign: "center", customType: "text", customName: "テキスト" }
+    ]
+  }
+);
+let tplCat = "すべて";
+const TPL_CATS_LIST = ["すべて", "ロゴ", "サムネ", "ポスター", "SNS", "アイコン"];
+function openTplBrowser(){
+  document.getElementById("tplBrowser").classList.add("open");
+  renderTplChips();
+  renderTemplates();
+}
+function closeTplBrowser(){ document.getElementById("tplBrowser").classList.remove("open"); }
+function setTplCat(c){ tplCat = c; renderTplChips(); renderTemplates(); }
+function renderTplChips(){
+  document.getElementById("tplChips").innerHTML = TPL_CATS_LIST.map(c => '<button class="chip' + (tplCat === c ? " on" : "") + '" onclick="setTplCat(\'' + c + '\')">' + c + '</button>').join("");
+}
 function renderTemplates(){
-  document.getElementById("tplGrid").innerHTML = TEMPLATES.map((t, i) =>
-    '<div class="card">' +
-      '<div class="thumb" id="tplThumb' + i + '" style="background:' + t.bg + '"><span style="font-family:\'' + t.pv.font + '\';color:' + t.pv.color + '">' + esc(t.pv.text) + '</span></div>' +
+  const input = document.getElementById("tplSearch");
+  const q = input ? input.value.trim() : "";
+  const list = TEMPLATES.map((t, i) => ({ t: t, i: i })).filter(x => (tplCat === "すべて" || x.t.cat === tplCat) && (!q || (x.t.name + " " + x.t.desc + " " + (x.t.tags || "")).indexOf(q) >= 0));
+  document.getElementById("tplEmpty").style.display = list.length ? "none" : "block";
+  document.getElementById("tplGrid").innerHTML = list.map(x => {
+    const t = x.t, i = x.i;
+    const thumb = t._thumb ? '<img src="' + t._thumb + '" alt="">' : '<span style="font-family:\'' + t.pv.font + '\';color:' + t.pv.color + '">' + esc(t.pv.text) + '</span>';
+    return '<div class="card">' +
+      '<div class="thumb" id="tplThumb' + i + '" style="background:' + t.bg + '">' + thumb + '</div>' +
       '<div class="name">' + esc(t.name) + '</div>' +
       '<div class="desc">' + esc(t.desc) + '</div>' +
-      '<div class="meta">' + t.w + ' × ' + t.h + '</div>' +
+      '<div class="meta">' + t.cat + ' ・ ' + t.w + ' × ' + t.h + '</div>' +
       '<div class="actions"><button class="btn primary" onclick="createFromTemplate(' + i + ')">これで作る</button></div>' +
-    '</div>'
-  ).join("");
+    '</div>';
+  }).join("");
+  renderTemplateThumbs();
 }
 function renderTemplateThumbs(){
   if(typeof fabric === "undefined") return;
   TEMPLATES.forEach((t, i) => {
+    if(t._thumb) return;
+    const box = document.getElementById("tplThumb" + i);
+    if(!box) return;
     try{
       const el = document.createElement("canvas");
       const fc = new fabric.Canvas(el, { enableRetinaScaling: false });
@@ -293,8 +452,9 @@ function renderTemplateThumbs(){
         try{
           fc.renderAll();
           const url = fc.toDataURL({ format: "png", multiplier: Math.min(1, 460 / t.w) });
-          const box = document.getElementById("tplThumb" + i);
-          if(box) box.innerHTML = '<img src="' + url + '" alt="">';
+          t._thumb = url;
+          const b2 = document.getElementById("tplThumb" + i);
+          if(b2) b2.innerHTML = '<img src="' + url + '" alt="">';
         }catch(e){}
         try{ fc.dispose(); }catch(e){}
       });
@@ -396,9 +556,9 @@ function installApp(){
 if(isStandalone()){ const h = document.getElementById("installHero"); if(h) h.style.display = "none"; }
 window.addEventListener("appinstalled", function(){ const h = document.getElementById("installHero"); if(h) h.style.display = "none"; });
 render();
-renderTemplates();
-if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(function(){ renderTemplateThumbs(); renderProjectThumbs(); }, 80); }); }
-else if(typeof fabric !== "undefined"){ renderTemplateThumbs(); renderProjectThumbs(); }
+document.getElementById("tplCount").textContent = "（全" + TEMPLATES.length + "種・検索できます）";
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(function(){ renderProjectThumbs(); }, 80); }); }
+else if(typeof fabric !== "undefined"){ renderProjectThumbs(); }
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
