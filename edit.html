@@ -593,7 +593,6 @@ function quickAddText(){addText(canvasWidth/2, canvasHeight/2); setTool("select"
 function addText(x,y){
   const t = new fabric.IText("テキスト", { left:x, top:y, originX:"center", originY:"center", fontFamily:"Noto Sans JP", fontSize:64, fontWeight:800, fill:"#111111" });
   t.customType = "text"; finishAdd(t);
-  setTimeout(()=>{ try{ t.enterEditing(); t.selectAll(); }catch(e){} }, 60);
 }
 function addRect(x,y){const o=new fabric.Rect({left:x,top:y,originX:"center",originY:"center",width:220,height:150,fill:"#0d99ff"});o.customType="rect";finishAdd(o)}
 function addCircle(x,y){const o=new fabric.Circle({left:x,top:y,originX:"center",originY:"center",radius:90,fill:"#ff5a76"});o.customType="circle";finishAdd(o)}
@@ -655,7 +654,7 @@ function updatePropertiesInner(){
     return;
   }
   let html = "";
-  if(obj.lockMovementX) html += `<div class="lock-note" style="margin-bottom:10px">このオブジェクトはロック中です。レイヤーの鍵ボタン、または右クリックから解除できます。</div>`;
+  if(obj.lockMovementX && !obj.isEditing) html += `<div class="lock-note" style="margin-bottom:10px">このオブジェクトはロック中です。レイヤーの鍵ボタン、または右クリックから解除できます。</div>`;
   if(isTextObj(obj)) html += textPanel(obj);
   else if(obj.type==="image") html += imagePanel(obj);
   else if(isShapeObj(obj)) html += shapePanel(obj);
@@ -1080,9 +1079,10 @@ function updateLayersInner(){
     eye.onclick = e=>{ e.stopPropagation(); toggleVisible(obj); };
     item.appendChild(eye);
     const lock = document.createElement("button");
-    lock.className = "lbtn" + (obj.lockMovementX ? "" : " off");
-    lock.innerHTML = obj.lockMovementX ? ICONS.lock : ICONS.unlock;
-    lock.title = obj.lockMovementX ? "ロックを解除" : "ロックする";
+    const isLocked = obj.lockMovementX && !obj.isEditing;
+    lock.className = "lbtn" + (isLocked ? "" : " off");
+    lock.innerHTML = isLocked ? ICONS.lock : ICONS.unlock;
+    lock.title = isLocked ? "ロックを解除" : "ロックする";
     lock.onclick = e=>{ e.stopPropagation(); toggleLock(obj); };
     item.appendChild(lock);
     if(editing){
@@ -1130,6 +1130,7 @@ function toggleVisible(obj){
   canvas.renderAll(); saveHistory(); updateLayers(); updateProperties();
 }
 function toggleLock(obj){
+  if(obj.isEditing){ try{ obj.exitEditing(); }catch(e){} }
   const on = !obj.lockMovementX;
   obj.set({ lockMovementX:on, lockMovementY:on, lockRotation:on, lockScalingX:on, lockScalingY:on, lockScalingFlip:on, hasControls:!on });
   canvas.renderAll(); saveHistory(); updateLayers(); updateProperties();
