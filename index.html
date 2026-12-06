@@ -281,25 +281,26 @@ const TEMPLATES = [
     ]
   },
   {
-    name: "イベントポスター", desc: "見出し・日程・詳細まで入った縦型ポスター", w: 800, h: 1000, bg: "#ffffff",
+    name: "イベントポスター", desc: "A4比率の本格ポスター。写真エリア・日程・詳細まで入り", w: 1000, h: 1414, bg: "#ffffff",
     pv: { text: "音楽フェス", font: "Zen Kaku Gothic New", color: "#111111", bg: "#ffffff" },
     objects: [
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 105, width: 700, fontSize: 24, fontFamily: "Zen Kaku Gothic New", fill: "#888888", charSpacing: 700, text: "MUSIC FESTIVAL", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 195, width: 720, fontSize: 66, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#111111", text: "音楽フェスティバル", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "rect", originX: "center", originY: "center", left: 400, top: 252, width: 120, height: 6, fill: "#e60012", customType: "shape", customName: "図形" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 322, width: 700, fontSize: 46, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#e60012", text: "2027. 3. 20 SAT", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 425, width: 620, fontSize: 27, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "会場：市民ホール 大ホール", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 472, width: 620, fontSize: 27, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "開場 12:30 ／ 開演 13:00", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 519, width: 620, fontSize: 27, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "入場無料（要整理券）", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 640, width: 620, fontSize: 26, fontFamily: "Zen Kaku Gothic New", fill: "#555555", text: "地元の音楽が集まる、年に一度のお祭り。キッチンカーの出店や楽器体験コーナーもあります。", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 800, width: 620, fontSize: 20, fontFamily: "Zen Kaku Gothic New", fill: "#999999", text: "主催：音楽フェスティバル実行委員会", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "rect", originX: "center", originY: "center", left: 400, top: 872, width: 800, height: 26, fill: "#e60012", customType: "shape", customName: "図形" },
-      { type: "rect", originX: "center", originY: "center", left: 400, top: 911, width: 800, height: 26, fill: "#26262c", customType: "shape", customName: "図形" },
-      { type: "rect", originX: "center", originY: "center", left: 400, top: 950, width: 800, height: 26, fill: "#d8d8d8", customType: "shape", customName: "図形" }
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 92, width: 860, fontSize: 26, fontFamily: "Zen Kaku Gothic New", fill: "#888888", charSpacing: 700, text: "MUSIC FESTIVAL", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 178, width: 900, fontSize: 78, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#111111", text: "音楽フェスティバル", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 445, width: 1000, height: 430, fill: "#e3e8ec", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 445, width: 600, fontSize: 30, fontFamily: "Zen Kaku Gothic New", fill: "#a7b0b8", charSpacing: 500, text: "PHOTO", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 730, width: 860, fontSize: 56, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#e60012", text: "2027. 3. 20 SAT", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 828, width: 760, fontSize: 29, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "会場：市民ホール 大ホール", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 878, width: 760, fontSize: 29, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "開場 12:30 ／ 開演 13:00", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 928, width: 760, fontSize: 29, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "入場無料（要整理券）", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1045, width: 760, fontSize: 27, fontFamily: "Zen Kaku Gothic New", fill: "#555555", text: "地元の音楽が集まる、年に一度のお祭り。キッチンカーの出店や楽器体験コーナーもあります。", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1195, width: 760, fontSize: 21, fontFamily: "Zen Kaku Gothic New", fill: "#999999", text: "主催：音楽フェスティバル実行委員会", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 1275, width: 1000, height: 38, fill: "#e60012", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 1315, width: 1000, height: 38, fill: "#26262c", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 1355, width: 1000, height: 38, fill: "#d8d8d8", customType: "shape", customName: "図形" }
     ]
   }
 ];
-const TPL_CATS_SEED = ["ロゴ","アイコン","ポスター","ロゴ","ロゴ","ロゴ","ロゴ","ポスター","アイコン","サムネ","ロゴ","ポスター"];
+const TPL_CATS_SEED = ["ロゴ","アイコン","サムネ","ロゴ","ロゴ","ロゴ","ロゴ","ロゴ","アイコン","サムネ","ロゴ","ポスター"];
 TEMPLATES.forEach((t, i) => { if(!t.cat) t.cat = TPL_CATS_SEED[i] || "その他"; if(!t.tags) t.tags = ""; });
 const GOLD_GRAD = { type: "linear", gradientUnits: "pixels", coords: { x1: 0, y1: 0, x2: 0, y2: 190 }, colorStops: [ { offset: 0, color: "#f7e08b" }, { offset: 0.5, color: "#c9a227" }, { offset: 1, color: "#f2e2ac" } ] };
 TEMPLATES.push(
@@ -307,13 +308,23 @@ TEMPLATES.push(
     name: "異世界ファンタジー", desc: "白地に黒の特大明朝と金の装飾。人気異世界ロゴ風の重なり配置", cat: "ロゴ", tags: "異世界 転生 ファンタジー 金 ロゴ 物語 無職転生", w: 1200, h: 800, bg: "#ffffff",
     pv: { text: "異世界", font: "Kaisei Tokumin", color: "#17130c", bg: "#ffffff" },
     objects: [
-      { type: "textbox", originX: "center", originY: "center", left: 600, top: 350, width: 520, fontSize: 400, fontFamily: "Noto Serif JP", fontWeight: "900", fill: GOLD_GRAD, text: "II", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 345, width: 560, fontSize: 430, fontFamily: "Noto Serif JP", fontWeight: "900", fill: GOLD_GRAD, text: "II", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "circle", originX: "center", originY: "center", left: 600, top: 345, radius: 108, fill: "transparent", stroke: "#c9a227", strokeWidth: 1, strokeDashArray: [4, 6], customType: "shape", customName: "図形" },
       { type: "circle", originX: "center", originY: "center", left: 600, top: 345, radius: 92, fill: "transparent", stroke: "#c9a227", strokeWidth: 3, customType: "shape", customName: "図形" },
       { type: "circle", originX: "center", originY: "center", left: 600, top: 345, radius: 76, fill: "transparent", stroke: "#c9a227", strokeWidth: 1, customType: "shape", customName: "図形" },
       { type: "rect", originX: "center", originY: "center", left: 600, top: 253, width: 11, height: 11, angle: 45, fill: "#c9a227", customType: "shape", customName: "図形" },
-      { type: "textbox", originX: "center", originY: "center", left: 395, top: 285, width: 650, fontSize: 205, fontFamily: "Kaisei Tokumin", fontWeight: "800", fill: "#17130c", text: "異世界", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 800, top: 455, width: 460, fontSize: 205, fontFamily: "Kaisei Tokumin", fontWeight: "800", fill: "#17130c", text: "転生", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 600, top: 655, width: 900, fontSize: 33, fontFamily: "Noto Serif JP", fontStyle: "italic", fill: "#a8842c", charSpacing: 60, text: "- ここから、本気の物語が始まる -", textAlign: "center", customType: "text", customName: "テキスト" }
+      { type: "rect", originX: "center", originY: "center", left: 536, top: 281, width: 8, height: 8, angle: 45, fill: "#c9a227", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 664, top: 281, width: 8, height: 8, angle: 45, fill: "#c9a227", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 536, top: 409, width: 8, height: 8, angle: 45, fill: "#c9a227", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 664, top: 409, width: 8, height: 8, angle: 45, fill: "#c9a227", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 250, top: 175, width: 9, height: 9, angle: 45, fill: "#c9a227", opacity: 0.8, customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 955, top: 520, width: 9, height: 9, angle: 45, fill: "#c9a227", opacity: 0.8, customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 380, top: 280, width: 680, fontSize: 215, fontFamily: "Kaisei Tokumin", fontWeight: "800", fill: "#17130c", stroke: "#ffffff", strokeWidth: 3, paintFirst: "stroke", text: "異世界", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 815, top: 460, width: 480, fontSize: 215, fontFamily: "Kaisei Tokumin", fontWeight: "800", fill: "#17130c", stroke: "#ffffff", strokeWidth: 3, paintFirst: "stroke", text: "転生", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 425, top: 612, width: 130, height: 1, fill: "#c9a227", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 775, top: 612, width: 130, height: 1, fill: "#c9a227", customType: "shape", customName: "図形" },
+      { type: "rect", originX: "center", originY: "center", left: 600, top: 612, width: 8, height: 8, angle: 45, fill: "#c9a227", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 600, top: 662, width: 900, fontSize: 33, fontFamily: "Noto Serif JP", fontStyle: "italic", fill: "#a8842c", charSpacing: 60, text: "- ここから、本気の物語が始まる -", textAlign: "center", customType: "text", customName: "テキスト" }
     ]
   },
   {
@@ -350,16 +361,16 @@ TEMPLATES.push(
     ]
   },
   {
-    name: "和モダン縦書き", desc: "縦書きの明朝と赤い丸。ポスターや看板に", cat: "ポスター", tags: "和風 縦書き 明朝 日本", w: 800, h: 1000, bg: "#f7f3ea",
+    name: "和モダン縦書き", desc: "A4比率。縦書きの明朝と赤い丸の展示会ポスター", cat: "ポスター", tags: "和風 縦書き 明朝 日本 展示会", w: 1000, h: 1414, bg: "#f7f3ea",
     pv: { text: "和", font: "Shippori Mincho", color: "#1a1a1a", bg: "#f7f3ea" },
     objects: [
-      { type: "circle", originX: "center", originY: "center", left: 235, top: 300, radius: 92, fill: "#c0392b", customType: "shape", customName: "図形" },
-      { type: "textbox", originX: "center", originY: "center", left: 235, top: 478, width: 330, fontSize: 23, fontFamily: "Zen Kaku Gothic New", fill: "#666666", charSpacing: 400, text: "JAPANESE MODERN", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 565, top: 440, width: 150, fontSize: 118, fontFamily: "Shippori Mincho", fill: "#1a1a1a", text: "和モダン", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 782, width: 600, fontSize: 22, fontFamily: "Shippori Mincho", fill: "#555555", text: "会期：2027年1月10日 〜 2月10日", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 822, width: 600, fontSize: 22, fontFamily: "Shippori Mincho", fill: "#555555", text: "会場：〇〇美術館（入場無料）", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "rect", originX: "center", originY: "center", left: 400, top: 872, width: 520, height: 2, fill: "#1a1a1a", customType: "shape", customName: "図形" },
-      { type: "textbox", originX: "center", originY: "center", left: 400, top: 916, width: 600, fontSize: 22, fontFamily: "Shippori Mincho", fill: "#888888", charSpacing: 300, text: "伝統と現代のあいだ", textAlign: "center", customType: "text", customName: "テキスト" }
+      { type: "circle", originX: "center", originY: "center", left: 300, top: 400, radius: 112, fill: "#c0392b", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 300, top: 620, width: 400, fontSize: 25, fontFamily: "Zen Kaku Gothic New", fill: "#666666", charSpacing: 400, text: "JAPANESE MODERN", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 695, top: 560, width: 175, fontSize: 138, fontFamily: "Shippori Mincho", fill: "#1a1a1a", text: "和モダン", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1085, width: 760, fontSize: 26, fontFamily: "Shippori Mincho", fill: "#555555", text: "会期：2027年1月10日 〜 2月10日", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1135, width: 760, fontSize: 26, fontFamily: "Shippori Mincho", fill: "#555555", text: "会場：〇〇美術館（入場無料）", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 1215, width: 640, height: 2, fill: "#1a1a1a", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1270, width: 760, fontSize: 24, fontFamily: "Shippori Mincho", fill: "#888888", charSpacing: 300, text: "伝統と現代のあいだ", textAlign: "center", customType: "text", customName: "テキスト" }
     ]
   },
   {
@@ -385,17 +396,27 @@ TEMPLATES.push(
     ]
   },
   {
-    name: "セール広告", desc: "黄色×赤のド派手なセール告知。期間と対象まで入り", cat: "ポスター", tags: "セール 広告 安売り お知らせ", w: 1000, h: 800, bg: "#ffe600",
+    name: "セール広告", desc: "A4比率のセールポスター。割引バッジと対象商品まで入り", cat: "ポスター", tags: "セール 広告 安売り お知らせ チラシ", w: 1000, h: 1414, bg: "#ffe600",
     pv: { text: "SALE", font: "Dela Gothic One", color: "#e60012", bg: "#ffe600" },
     objects: [
-      { type: "textbox", originX: "center", originY: "center", left: 500, top: 200, width: 900, fontSize: 185, fontFamily: "Dela Gothic One", fill: "#e60012", text: "SALE", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "rect", originX: "center", originY: "center", left: 500, top: 505, width: 880, height: 320, fill: "#ffffff", customType: "shape", customName: "図形" },
-      { type: "textbox", originX: "center", originY: "center", left: 500, top: 408, width: 820, fontSize: 56, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#111111", text: "歳末大感謝祭", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 500, top: 482, width: 820, fontSize: 50, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#e60012", text: "店内全品 最大50%OFF", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 500, top: 552, width: 820, fontSize: 32, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "12/20（土）〜 12/25（木） 6日間限定", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "textbox", originX: "center", originY: "center", left: 500, top: 610, width: 820, fontSize: 24, fontFamily: "Zen Kaku Gothic New", fill: "#777777", text: "※一部対象外商品があります。なくなり次第終了", textAlign: "center", customType: "text", customName: "テキスト" },
-      { type: "rect", originX: "center", originY: "center", left: 500, top: 752, width: 1000, height: 96, fill: "#111111", customType: "shape", customName: "図形" },
-      { type: "textbox", originX: "center", originY: "center", left: 500, top: 752, width: 800, fontSize: 38, fontFamily: "Zen Kaku Gothic New", fontWeight: "700", fill: "#ffffff", charSpacing: 200, text: "〇〇ストア 全店開催", textAlign: "center", customType: "text", customName: "テキスト" }
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 60, width: 1000, height: 120, fill: "#111111", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 60, width: 900, fontSize: 56, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#ffffff", charSpacing: 200, text: "歳末大感謝祭", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 320, width: 940, fontSize: 235, fontFamily: "Dela Gothic One", fill: "#e60012", text: "SALE", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 815, width: 880, height: 590, fill: "#ffffff", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 605, width: 820, fontSize: 54, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#111111", text: "店内全品", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 685, width: 820, fontSize: 68, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#e60012", text: "最大50%OFF", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 752, width: 700, height: 2, fill: "#dddddd", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 800, width: 820, fontSize: 29, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "コート・ジャケット　半額", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 852, width: 820, fontSize: 29, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "シューズ　全品30%OFF", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 904, width: 820, fontSize: 29, fontFamily: "Zen Kaku Gothic New", fill: "#333333", text: "日用品　まとめ買いがお得", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 985, width: 820, fontSize: 35, fontFamily: "Zen Kaku Gothic New", fontWeight: "700", fill: "#111111", text: "12/20（土）〜 12/25（木） 6日間限定", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1045, width: 820, fontSize: 22, fontFamily: "Zen Kaku Gothic New", fill: "#777777", text: "※一部対象外商品があります。なくなり次第終了", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "circle", originX: "center", originY: "center", left: 800, top: 470, radius: 105, fill: "#e60012", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 800, top: 452, width: 190, fontSize: 58, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#ffffff", text: "50%", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 800, top: 505, width: 190, fontSize: 27, fontFamily: "Zen Kaku Gothic New", fontWeight: "900", fill: "#ffffff", charSpacing: 200, text: "OFF", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "rect", originX: "center", originY: "center", left: 500, top: 1290, width: 1000, height: 130, fill: "#111111", customType: "shape", customName: "図形" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1272, width: 860, fontSize: 40, fontFamily: "Zen Kaku Gothic New", fontWeight: "700", fill: "#ffffff", charSpacing: 200, text: "〇〇ストア 全店開催", textAlign: "center", customType: "text", customName: "テキスト" },
+      { type: "textbox", originX: "center", originY: "center", left: 500, top: 1328, width: 860, fontSize: 22, fontFamily: "Zen Kaku Gothic New", fill: "#bbbbbb", text: "営業時間 10:00 〜 20:00", textAlign: "center", customType: "text", customName: "テキスト" }
     ]
   },
   {
