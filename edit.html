@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@400;700&family=Kaisei+HarunoUmi:wght@400;700&family=Kaisei+Tokumin:wght@400;700;800&family=Klee+One:wght@400;600&family=Kosugi&family=Kosugi+Maru&family=M+PLUS+1p:wght@400;500;700;800;900&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;500;700;900&family=New+Tegomin&family=Nikukyu&family=Potta+One&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Sawarabi+Gothic&family=Sawarabi+Mincho&family=Shippori+Mincho:wght@400;500;700;800&family=Stick&family=Train+One&family=Yusei+Magic&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Antique&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Hina+Mincho&family=Kiwi+Maru:wght@400;500&family=M+PLUS+2:wght@400;700;900&family=Kaisei+Opti:wght@400;700&family=Yomogi&family=Murecho:wght@400;700&family=Shippori+Antique&display=swap" rel="stylesheet">
 <script src="fabric.min.js"></script>
+<script src="opentype.min.js"></script>
 <style>
 :root{--bg:#0a0a0b;--panel:#131315;--panel2:#1b1b1e;--panel3:#232327;--border:#26262c;--border2:#33333a;--text:#ececf1;--muted:#9c9ca6;--accent:#0d99ff;--accent-d:#0b85dd;--danger:#ff5c5c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -409,7 +410,7 @@ function fontRowHTML(family, label, cur){
 }
 function fontPickerHTML(cur){
   if (!fontPickerOpen) return "";
-  let h = `<div class="font-panel"><input class="font-search" id="fontSearch" type="text" placeholder="フォントを検索" value="${esc(fontQuery)}" oninput="filterFonts(this.value)"><div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1;min-width:0;white-space:normal;line-height:1.3;padding:6px 4px" onclick="loadLocalFonts()">所持フォントを読み込む</button><button class="btn" style="flex:1;min-width:0;white-space:normal;line-height:1.3;padding:6px 4px" onclick="document.getElementById('fontFileInput').click()">ファイルから追加</button></div><div class="font-list">`;
+  let h = `<div class="font-panel"><input class="font-search" id="fontSearch" type="text" placeholder="フォントを検索" value="${esc(fontQuery)}" oninput="filterFonts(this.value)"><div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1;min-width:0;white-space:normal;line-height:1.3;padding:6px 4px;height:auto;min-height:31px" onclick="loadLocalFonts()">所持フォントを読み込む</button><button class="btn" style="flex:1;min-width:0;white-space:normal;line-height:1.3;padding:6px 4px;height:auto;min-height:31px" onclick="document.getElementById('fontFileInput').click()">ファイルから追加</button></div><div class="font-list">`;
   if (FAV_FONTS.length) {
     h += `<div class="font-group">お気に入り</div>` + FAV_FONTS.map(f => fontRowHTML(f, f, cur)).join("");
   }
@@ -676,6 +677,9 @@ function updatePropertiesInner(){
   if(isTextObj(obj)) html += textPanel(obj);
   else if(obj.type==="image") html += imagePanel(obj);
   else if(isShapeObj(obj)) html += shapePanel(obj);
+  else if(obj.type==="group") html += `<div class="sec-title">グループ</div>
+  <div class="row"><button class="btn" style="flex:1" onclick="ungroupObject()">グループを分解</button></div>
+  <p class="hint" style="margin:6px 0 0">分解すると、中の図形を1つずつ選んで動かせます。</p>`;
   else html += `<div class="sec-title">プロパティ</div><p class="hint">このオブジェクトは共通設定のみ編集できます。</p>`;
   html += commonPanel(obj);
   area.innerHTML = html;
@@ -806,7 +810,10 @@ function textPanel(o){
   <div class="row"><span class="label">色</span><input type="color" value="${typeof o.stroke==='string'?o.stroke:'#000000'}" oninput="setStrokeColor(this.value)"><button class="btn" onclick="pickStrokeImage()">画像</button></div>
   ${o.strokeImageSrc ? `<div class="row"><span class="label"></span><div class="gradient-preview" style="flex:1;margin:0;background-image:url('${o.strokeImageSrc}');background-size:cover;background-position:center"></div><button class="btn" onclick="clearStrokeImage()">取り消す</button></div>` : ""}
   <div class="row"><span class="label">太さ</span><input type="range" min="0" max="50" value="${o.strokeWidth||0}" oninput="setStrokeWidth(this.value)"><input class="num" type="number" value="${o.strokeWidth||0}" onchange="setStrokeWidth(this.value)"></div>
-  <div class="row"><span class="label">角</span><input type="range" min="0" max="2" step="1" value="${o.strokeLineJoin==="round"?0:o.strokeLineJoin==="bevel"?1:2}" oninput="setStrokeJoinLevel(this.value)"><span id="joinLabel" style="font-size:12px;color:var(--muted);width:56px;flex-shrink:0">${o.strokeLineJoin==="round"?"丸く":o.strokeLineJoin==="bevel"?"ななめ":"カクカク"}</span></div>`;
+  <div class="row"><span class="label">角</span><input type="range" min="0" max="2" step="1" value="${o.strokeLineJoin==="round"?0:o.strokeLineJoin==="bevel"?1:2}" oninput="setStrokeJoinLevel(this.value)"><span id="joinLabel" style="font-size:12px;color:var(--muted);width:56px;flex-shrink:0">${o.strokeLineJoin==="round"?"丸く":o.strokeLineJoin==="bevel"?"ななめ":"カクカク"}</span></div>
+  <div class="sec-title" style="margin-top:14px">変換</div>
+  <div class="row"><button class="btn" style="flex:1" onclick="outlineText()">アウトライン化（図形に変換）</button></div>
+  <p class="hint" style="margin:6px 0 0">文字を図形に変換します。変換後は文字として編集できません（「戻す」で戻せます）。グループを分解すると1文字ずつ動かせます。</p>`;
 }
 function shapePanel(o){
   return `<div class="sec-title">図形</div>
@@ -901,6 +908,127 @@ function selStyleValue(o, key){
 }
 function setTextContent(v){const o=getActive();if(!o)return;o.set("text",v);refresh(o);saveHistory();updateLayers()}
 async function setFont(v){const o=getActive();if(!o)return;if(LOCAL_FONTS.indexOf(v)>=0){try{await ensureLocalFont(v)}catch(e){}} try{await Promise.all([document.fonts.load('400 32px "'+v+'"'),document.fonts.load('700 32px "'+v+'"'),document.fonts.load('900 32px "'+v+'"')]);}catch(e){} if(canvas.getActiveObject()!==o)return;applyTextOrSel(o,{fontFamily:v});o.dirty=true;if(o.initDimensions)o.initDimensions();refresh(o);saveHistory();updateProperties()}
+/* ========= アウトライン化 ========= */
+const outlineFontCache = {};
+function outlineWeightOf(o){
+  const w = o.fontWeight;
+  if(w === "bold") return 700;
+  if(w === "normal" || w == null) return 400;
+  const n = parseInt(w, 10);
+  return isNaN(n) ? 400 : n;
+}
+async function fetchGoogleFontBuffer(family, weight){
+  const tries = weight && weight !== 400 ? [weight, 400] : [400];
+  for(const w of tries){
+    try{
+      const cssUrl = "https://fonts.googleapis.com/css?family=" + encodeURIComponent(family) + (w ? ":" + w : "");
+      const css = await (await fetch(cssUrl)).text();
+      const m = /url\((https:[^)]+)\)/.exec(css);
+      if(!m) continue;
+      const buf = await (await fetch(m[1])).arrayBuffer();
+      if(buf && buf.byteLength > 1000) return buf;
+    }catch(e){}
+  }
+  return null;
+}
+async function getOutlineFont(family, weight){
+  const key = family + "|" + weight;
+  if(outlineFontCache[key]) return outlineFontCache[key];
+  const p = (async () => {
+    try{
+      const all = await idbAllFonts();
+      if(all && all[family]) return opentype.parse(all[family]);
+    }catch(e){}
+    const isGoogle = FONT_OPTIONS.some(f => f[0] === family) && ["Arial","Georgia","Monospace","sans-serif","serif"].indexOf(family) < 0;
+    if(isGoogle){
+      const buf = await fetchGoogleFontBuffer(family, weight);
+      if(buf){
+        try{ return opentype.parse(buf); }catch(e){}
+      }
+    }
+    return null;
+  })();
+  outlineFontCache[key] = p;
+  return p;
+}
+let outlining = false;
+async function outlineText(){
+  const o = getActive();
+  if(!o || !isTextObj(o) || outlining) return;
+  if(typeof opentype === "undefined"){ showToast("アウトライン化の準備ができていません"); return; }
+  outlining = true;
+  try{
+    if(o.isEditing){ try{ o.exitEditing(); }catch(e){} }
+    const family = o.fontFamily || "Noto Sans JP";
+    showToast("アウトライン化しています…");
+    const font = await getOutlineFont(family, outlineWeightOf(o));
+    if(!font){ showToast("このフォントはアウトライン化できません"); return; }
+    if(canvas.getActiveObject() !== o) return;
+    const fontSize = o.fontSize || 48;
+    const scale = fontSize / font.unitsPerEm;
+    const lineHeightPx = fontSize * (o.lineHeight || 1.1);
+    const spacingPx = (o.charSpacing || 0) / 1000 * fontSize;
+    const fill = typeof o.fill === "string" ? o.fill : fillValue(o);
+    const lines = o._textLines && o._textLines.length ? o._textLines.map(function(l){ return l.join(""); }) : String(o.text || "").split("\n");
+    const paths = [];
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    lines.forEach(function(line, li){
+      const glyphs = font.stringToGlyphs(line);
+      let lineWidth = 0;
+      glyphs.forEach(function(g, gi){
+        lineWidth += g.advanceWidth * scale;
+        if(gi > 0) lineWidth += font.getKerningValue(glyphs[gi - 1], g) * scale;
+        if(gi < glyphs.length - 1) lineWidth += spacingPx;
+      });
+      let penX = -(o.width || 0) / 2;
+      if(o.textAlign === "center") penX += ((o.width || 0) - lineWidth) / 2;
+      else if(o.textAlign === "right") penX += (o.width || 0) - lineWidth;
+      const baseY = -(o.height || 0) / 2 + li * lineHeightPx + fontSize * 0.778;
+      glyphs.forEach(function(g, gi){
+        if(gi > 0) penX += font.getKerningValue(glyphs[gi - 1], g) * scale;
+        const path = g.getPath(penX, baseY, fontSize);
+        const d = path.toPathData(2);
+        if(d){
+          const bb = path.getBoundingBox();
+          if(bb.x1 < minX) minX = bb.x1;
+          if(bb.y1 < minY) minY = bb.y1;
+          if(bb.x2 > maxX) maxX = bb.x2;
+          if(bb.y2 > maxY) maxY = bb.y2;
+          const fp = new fabric.Path(d, { fill: fill, strokeWidth: 0 });
+          fp.setPositionByOrigin(new fabric.Point((bb.x1 + bb.x2) / 2, (bb.y1 + bb.y2) / 2), "center", "center");
+          paths.push(fp);
+        }
+        penX += g.advanceWidth * scale + spacingPx;
+      });
+    });
+    if(!paths.length){ showToast("アウトライン化できませんでした"); return; }
+    const group = new fabric.Group(paths, {});
+    group.set({ angle: o.angle || 0, scaleX: o.scaleX || 1, scaleY: o.scaleY || 1, flipX: !!o.flipX, flipY: !!o.flipY, opacity: o.opacity == null ? 1 : o.opacity });
+    if(o.shadow) group.set("shadow", o.shadow);
+    group.customType = "outline";
+    const target = fabric.util.transformPoint(new fabric.Point((minX + maxX) / 2, (minY + maxY) / 2), o.calcTransformMatrix());
+    const idx = canvas.getObjects().indexOf(o);
+    canvas.remove(o);
+    canvas.insertAt(group, idx < 0 ? canvas.getObjects().length : idx);
+    group.setPositionByOrigin(target, "center", "center");
+    group.setCoords();
+    canvas.setActiveObject(group);
+    canvas.renderAll();
+    saveHistory(); updateUI();
+    showToast("アウトライン化しました");
+  }catch(e){
+    showToast("アウトライン化できませんでした");
+  }finally{
+    outlining = false;
+  }
+}
+function ungroupObject(){
+  const o = getActive();
+  if(!o || o.type !== "group") return;
+  o.toActiveSelection();
+  canvas.discardActiveObject();
+  canvas.renderAll(); saveHistory(); updateUI();
+}
 function setFontSize(v){const o=getActive();if(!o)return;applyTextOrSel(o,{fontSize:Number(v)});refresh(o);if(o.fillImageSrc)applyImageFill(o);if(o.strokeImageSrc)applyStrokeImage(o);saveHistory()}
 function setCharSpacing(v){const o=getActive();if(!o)return;o.set("charSpacing",Number(v));refresh(o);if(o.fillImageSrc)applyImageFill(o);if(o.strokeImageSrc)applyStrokeImage(o);saveHistory()}
 function setTextSkew(v){const o=getActive();if(!o)return;o.set("skewX",Number(v));refresh(o);saveHistory()}
