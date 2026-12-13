@@ -569,6 +569,26 @@ function addDrawingLayer(){
   canvas.renderAll(); saveHistory(); updateUI();
   setTool("pen");
 }
+function commitInkSegmentsToDrawingLayer(points, radii, color){
+  const layer = activeDrawingLayer;
+  if(!layer || canvas.getObjects().indexOf(layer) < 0) return false;
+  const el = layer.getElement();
+  if(!el || !el.getContext) return false;
+  const ctx = el.getContext("2d");
+  ctx.save();
+  ctx.translate(-(layer.left || 0), -(layer.top || 0));
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for(let i = 1; i < points.length; i++){
+    ctx.lineWidth = Math.max(0.8, radii[i - 1] + radii[i]);
+    ctx.beginPath(); ctx.moveTo(points[i - 1].x, points[i - 1].y); ctx.lineTo(points[i].x, points[i].y); ctx.stroke();
+  }
+  if(points.length === 1){ ctx.beginPath(); ctx.arc(points[0].x, points[0].y, radii[0], 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  layer.dirty = true;
+  canvas.requestRenderAll(); saveHistory(); updateLayers();
+  return true;
+}
 function commitPathToDrawingLayer(path){
   const layer = activeDrawingLayer;
   if(!layer || canvas.getObjects().indexOf(layer) < 0) return false;
@@ -763,15 +783,22 @@ function buildInkPath(points, radii){
 }
 const InkBrush = fabric.util.createClass(fabric.BaseBrush, {
   initialize: function(canvas){ this.canvas = canvas; this._points = []; this._radii = []; this.taper = true; },
-  _radiusFor: function(dist, pressure){ const max = this.width * 0.5; if(pressure > 0) return Math.max(0.4, max * (0.15 + 0.85 * Math.min(1, pressure))); return Math.max(0.4, max * (10 / (10 + dist)) + 0.3); },
+  _radiusFor: function(dist, pressure){ const max = this.width * 0.5; if(pressure > 0) return Math.max(0.4, max * (0.08 + 0.92 * Math.pow(Math.min(1, pressure), 0.7))); return Math.max(0.4, max * (10 / (10 + dist)) + 0.3); },
   _pressureOf: function(options){ const e = options && options.e; return (e && e.pointerType === "pen" && typeof e.pressure === "number") ? e.pressure : 0; },
   _render: function(){
     const ctx = this.canvas.contextTop;
     this._saveAndTransform(ctx);
-    ctx.fillStyle = this.color;
-    const pts = this._points.map(p => ({ x: p.x, y: p.y }));
-    const d = buildInkPath(pts, this._radii);
-    if(d){ try{ ctx.fill(new Path2D(d)); }catch(e){} }
+    ctx.strokeStyle = this.color;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for(let i = 1; i < this._points.length; i++){
+      const a = this._points[i - 1], b = this._points[i];
+      ctx.lineWidth = Math.max(0.8, (this._radii[i - 1] + this._radii[i]));
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    if(this._points.length === 1){
+      ctx.fillStyle = this.color;
+      ctx.beginPath(); ctx.arc(this._points[0].x, this._points[0].y, this._radii[0], 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   },
   onMouseDown: function(pointer, options){
@@ -787,11 +814,11 @@ const InkBrush = fabric.util.createClass(fabric.BaseBrush, {
     const last = this._points[this._points.length - 1];
     if(!last) return;
     const dist = Math.hypot(pointer.x - last.x, pointer.y - last.y);
-    if(dist < 2.5) return;
+    if(dist < 1) return;
     this._points.push(new fabric.Point(pointer.x, pointer.y));
     const target = this._radiusFor(dist, this._pressureOf(options));
     const prev = this._radii[this._radii.length - 1];
-    this._radii.push(prev + (target - prev) * 0.55);
+    this._radii.push(prev + (target - prev) * 0.85);
     this.canvas.clearContext(this.canvas.contextTop);
     this._render();
   },
@@ -811,7 +838,13 @@ const InkBrush = fabric.util.createClass(fabric.BaseBrush, {
       }
     }
     const pts = this._points.map(p => ({ x: p.x, y: p.y }));
-    const d = buildInkPath(pts, this._radii);
+    const radii = this._radii.slice();
+    if(typeof commitInkSegmentsToDrawingLayer === "function" && commitInkSegmentsToDrawingLayer(pts, radii, this.color)){
+      this.canvas.clearContext(this.canvas.contextTop);
+      this._points = []; this._radii = [];
+      return;
+    }
+    const d = buildInkPath(pts, radii);
     this.canvas.clearContext(this.canvas.contextTop);
     this._points = []; this._radii = [];
     if(!d) return;
