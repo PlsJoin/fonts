@@ -704,7 +704,7 @@ function updatePropertiesInner(){
   const obj = getActive();
   area.dataset.built = obj ? (obj.type || "?") : "none";
   if(obj){ const rb = document.getElementById("rightbar"); if(rb) rb.classList.add("open"); }
-  if(currentTool==="pen" && !obj){ area.innerHTML = penPanel(); return; }
+  if(currentTool==="pen"){ area.innerHTML = penPanel(); return; }
   if(!obj){
     area.innerHTML = `<div class="sec-title">追加する</div>
     <div class="btn-grid">
@@ -833,7 +833,7 @@ function penPanel(){
   </div></div>
   <div class="row"><span class="label">太さ</span><input type="range" id="penWidthRange" min="1" max="60" value="${penWidth}" oninput="setPenWidth(this.value)"><input class="num" type="number" id="penWidthNum" value="${penWidth}" onchange="setPenWidth(this.value)"></div>
   <div class="row"><span class="label">色</span><input type="color" value="${penColor}" oninput="setPenColor(this.value)"></div>
-  <p class="hint">キャンバス上をドラッグすると線を描けます。描いた線はあとから選択して移動・削除できます。</p>`;
+  <p class="hint">${activeDrawingLayer ? "描画先：" + esc(activeDrawingLayer.customName || "描画レイヤー") : "描画レイヤー未選択（線はオブジェクトになります）"}</p>`;
 }
 function setPenWidth(v){penWidth=Number(v);if(canvas.freeDrawingBrush)canvas.freeDrawingBrush.width=penWidth;const r=document.getElementById("penWidthRange"),n=document.getElementById("penWidthNum");if(r&&Number(r.value)!==penWidth)r.value=penWidth;if(n&&Number(n.value)!==penWidth)n.value=penWidth}
 function setPenColor(v){penColor=v;applyPenBrush()}
@@ -1273,7 +1273,20 @@ function updateLayersInner(){
   const objs = canvas.getObjects();
   if(!objs.length){ list.innerHTML = '<div class="layer-empty">まだ何もありません。左のツールから文字や図形を追加できます。</div>'; return; }
   const active = getActive();
-  [...objs].reverse().forEach(obj=>{
+  const drawingLayers = objs.filter(o=>o.customType==="drawingLayer").reverse();
+  const otherObjects = objs.filter(o=>o.customType!=="drawingLayer").reverse();
+  const ordered = [];
+  if(drawingLayers.length){ ordered.push({section:"描画レイヤー"}); drawingLayers.forEach(o=>ordered.push({obj:o})); }
+  if(otherObjects.length){ ordered.push({section:"文字・図形・画像"}); otherObjects.forEach(o=>ordered.push({obj:o})); }
+  ordered.forEach(entry=>{
+    if(entry.section){
+      const h = document.createElement("div");
+      h.className = "hint"; h.style.cssText = "padding:8px 6px 3px;font-weight:700";
+      h.textContent = entry.section;
+      list.appendChild(h);
+      return;
+    }
+    const obj = entry.obj;
     const item = document.createElement("div");
     item.className = "layer-item" + ((obj===active || obj===activeDrawingLayer) ? " active" : "");
     const editing = obj===renamingObj;
