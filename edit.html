@@ -73,6 +73,7 @@ input,select,textarea{font-family:inherit;color:var(--text)}
 #installCardClose:hover{opacity:1}
 #dropHint{display:none;position:absolute;inset:14px;z-index:26;border:2px dashed var(--accent);background:rgba(13,153,255,.10);color:#bfe3ff;font-size:16px;font-weight:700;align-items:center;justify-content:center;pointer-events:none;border-radius:3px}
 /* ===== 右サイドバー ===== */
+.side.collapsed{display:none}
 .side{width:290px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;z-index:30;min-height:0}
 .side-scroll{flex:1;overflow-y:auto;min-height:0}
 .side-scroll::-webkit-scrollbar{width:9px}
@@ -160,6 +161,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   <div class="tb-brand"><span>✒</span> Inc Edit</div>
   <div style="flex:1"></div>
   <span class="tb-label">表示</span>
+  <button class="btn" onclick="togglePanel()">右バー</button>
   <div class="seg"><button id="bgPlainBtn" onclick="setBgMode('plain')">白紙</button><button id="bgGridBtn" onclick="setBgMode('grid')">グリッド</button></div>
 </div>
 <div class="app">
@@ -603,7 +605,7 @@ function setTool(tool){
   setPanCapture(tool === "pan" || spacePan);
   updateProperties();
 }
-function togglePanel(){document.getElementById("rightbar").classList.toggle("open")}
+function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900) rb.classList.toggle("open"); else rb.classList.toggle("collapsed");}
 function toggleShapePicker(e){
   if(e)e.stopPropagation();
   const picker = document.getElementById("shapePicker");
@@ -1274,10 +1276,8 @@ function updateLayersInner(){
   if(!objs.length){ list.innerHTML = '<div class="layer-empty">まだ何もありません。左のツールから文字や図形を追加できます。</div>'; return; }
   const active = getActive();
   const drawingLayers = objs.filter(o=>o.customType==="drawingLayer").reverse();
-  const otherObjects = objs.filter(o=>o.customType!=="drawingLayer").reverse();
-  const ordered = [];
-  if(drawingLayers.length){ ordered.push({section:"描画レイヤー"}); drawingLayers.forEach(o=>ordered.push({obj:o})); }
-  if(otherObjects.length){ ordered.push({section:"文字・図形・画像"}); otherObjects.forEach(o=>ordered.push({obj:o})); }
+  const ordered = drawingLayers.map(o=>({obj:o}));
+  if(!ordered.length){ list.innerHTML = '<div class="layer-empty">描画レイヤーはまだありません。「＋ 面」で追加できます。</div>'; return; }
   ordered.forEach(entry=>{
     if(entry.section){
       const h = document.createElement("div");
