@@ -218,7 +218,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       <div class="sec" id="properties"></div>
     </div>
     <div class="sec layers-sec" style="border-bottom:none">
-      <div class="sec-title"><span>レイヤー</span><span class="hint" style="letter-spacing:0">上が前面 ／ ドラッグで移動</span></div>
+      <div class="sec-title"><span>レイヤー</span><button class="btn" style="padding:2px 8px" onclick="addDrawingLayer()">＋ 面</button></div>
       <div class="layer-list" id="layerList"></div>
     </div>
   </aside>
@@ -554,7 +554,42 @@ restoreFileFonts();
 if(document.fonts&&document.fonts.load){FONT_OPTIONS.forEach(f=>{try{document.fonts.load('700 24px "'+f[0]+'"')}catch(e){}})}
 function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 /* ========= ツール ========= */
-canvas.on("path:created", function(e){ if(penType === "square" && e.path && e.path.stroke){ e.path.set({ strokeLineCap: "square", strokeLineJoin: "miter" }); canvas.renderAll(); } });
+let activeDrawingLayer = null, drawingLayerCount = 0;
+function addDrawingLayer(){
+  const el = document.createElement("canvas");
+  el.width = canvasWidth; el.height = canvasHeight;
+  const layer = new fabric.Image(el, { left:0, top:0, selectable:true, evented:true, lockMovementX:true, lockMovementY:true, lockRotation:true, lockScalingX:true, lockScalingY:true, hasControls:false });
+  drawingLayerCount++;
+  layer.customType = "drawingLayer";
+  layer.customName = "描画レイヤー " + drawingLayerCount;
+  canvas.add(layer);
+  activeDrawingLayer = layer;
+  canvas.setActiveObject(layer);
+  canvas.renderAll(); saveHistory(); updateUI();
+  setTool("pen");
+}
+function commitPathToDrawingLayer(path){
+  const layer = activeDrawingLayer;
+  if(!layer || canvas.getObjects().indexOf(layer) < 0) return false;
+  const el = layer.getElement();
+  if(!el || !el.getContext) return false;
+  path.clone(function(clone){
+    const tmpEl = document.createElement("canvas");
+    tmpEl.width = canvasWidth; tmpEl.height = canvasHeight;
+    const tmp = new fabric.StaticCanvas(tmpEl, { width:canvasWidth, height:canvasHeight, backgroundColor:null });
+    tmp.add(clone); tmp.renderAll();
+    el.getContext("2d").drawImage(tmpEl, -(layer.left || 0), -(layer.top || 0));
+    layer.dirty = true;
+    canvas.remove(path);
+    canvas.requestRenderAll(); saveHistory(); updateLayers();
+  });
+  return true;
+}
+canvas.on("path:created", function(e){
+  if(penType === "square" && e.path && e.path.stroke){ e.path.set({ strokeLineCap: "square", strokeLineJoin: "miter" }); }
+  if(e.path && commitPathToDrawingLayer(e.path)) return;
+  canvas.renderAll();
+});
 function setTool(tool){
   currentTool = tool;
   document.querySelectorAll(".rail-btn[data-tool]").forEach(b=>b.classList.toggle("active", b.dataset.tool===tool));
@@ -593,6 +628,15 @@ let erasing = false;
 function eraseAt(pointer){
   if(!pointer) return;
   const r = Math.max(6, penWidth * 1.5);
+  if(activeDrawingLayer && canvas.getObjects().indexOf(activeDrawingLayer) >= 0){
+    const el = activeDrawingLayer.getElement();
+    if(el && el.getContext){
+      const ctx = el.getContext("2d");
+      ctx.save(); ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath(); ctx.arc(pointer.x - (activeDrawingLayer.left || 0), pointer.y - (activeDrawingLayer.top || 0), r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      activeDrawingLayer.dirty = true; canvas.requestRenderAll(); return;
+    }
+  }
   const targets = canvas.getObjects().slice().reverse();
   for(const o of targets){
     if(o.lockMovementX) continue;
@@ -605,7 +649,7 @@ function eraseAt(pointer){
 }
 canvas.on("mouse:down", function(opt){ if(currentTool === "pen" && penType === "eraser"){ erasing = true; eraseAt(opt.pointer); } });
 canvas.on("mouse:move", function(opt){ if(erasing && currentTool === "pen" && penType === "eraser") eraseAt(opt.pointer); });
-canvas.on("mouse:up", function(){ erasing = false; });
+canvas.on("mouse:up", function(){ if(erasing && activeDrawingLayer){ saveHistory(); updateLayers(); } erasing = false; });
 /* ========= 追加 ========= */
 function finishAdd(obj){obj.customType = obj.customType || obj.type;canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveHistory();updateUI()}
 function quickAddText(){addText(canvasWidth/2, canvasHeight/2); setTool("select")}
@@ -675,6 +719,7 @@ function updatePropertiesInner(){
   let html = "";
   if(obj.lockMovementX && !obj.isEditing) html += `<div class="lock-note" style="margin-bottom:10px">このオブジェクトはロック中です。レイヤーの鍵ボタン、または右クリックから解除できます。</div>`;
   if(isTextObj(obj)) html += textPanel(obj);
+  else if(obj.customType==="drawingLayer") html += `<div class="sec-title">描画レイヤー</div><p class="hint">この面を選んだ状態でペンを使うと、線がこのレイヤーに入ります。消しゴムもこの面だけを消します。</p>`;
   else if(obj.type==="image") html += imagePanel(obj);
   else if(isShapeObj(obj)) html += shapePanel(obj);
   else if(obj.type==="group") html += `<div class="sec-title">グループ</div>
@@ -1230,7 +1275,7 @@ function updateLayersInner(){
   const active = getActive();
   [...objs].reverse().forEach(obj=>{
     const item = document.createElement("div");
-    item.className = "layer-item" + (obj===active ? " active" : "");
+    item.className = "layer-item" + ((obj===active || obj===activeDrawingLayer) ? " active" : "");
     const editing = obj===renamingObj;
     item.draggable = !editing;
     const eye = document.createElement("button");
@@ -1265,7 +1310,7 @@ function updateLayersInner(){
     del.className = "lbtn del"; del.innerHTML = ICONS.trash; del.title = "削除";
     del.onclick = e=>{ e.stopPropagation(); deleteLayerObj(obj); };
     item.appendChild(del);
-    item.onclick = ()=>{ if(obj.visible!==false){ canvas.setActiveObject(obj); canvas.requestRenderAll(); updateUI(); } };
+    item.onclick = ()=>{ if(obj.visible!==false){ if(obj.customType==="drawingLayer") activeDrawingLayer = obj; canvas.setActiveObject(obj); canvas.requestRenderAll(); updateUI(); } };
     item.addEventListener("dragstart", ()=>{ layerDragObj = obj; });
     item.addEventListener("dragover", e=>e.preventDefault());
     item.addEventListener("drop", e=>{
@@ -1298,6 +1343,7 @@ function toggleLock(obj){
 }
 function deleteLayerObj(obj){
   if(renamingObj===obj) renamingObj = null;
+  if(activeDrawingLayer===obj) activeDrawingLayer = null;
   canvas.remove(obj); canvas.renderAll(); saveHistory(); updateUI();
 }
 /* ========= 履歴 ========= */
