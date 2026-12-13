@@ -1338,7 +1338,7 @@ function pasteObject(){
   }, JSON_PROPS);
 }
 function duplicateObject(){ copyObject(); setTimeout(pasteObject, 60); }
-function deleteObject(){ const o=getActive(); if(!o) return; canvas.remove(o); canvas.discardActiveObject(); canvas.renderAll(); saveHistory(); updateUI(); }
+function deleteObject(){ const o=getActive(); if(!o) return; const targets=o.type==="activeSelection" ? o.getObjects().slice() : [o]; canvas.discardActiveObject(); targets.forEach(function(t){ canvas.remove(t); }); canvas.renderAll(); saveHistory(); updateUI(); }
 function selectAllObjects(){
   const active = canvas.getActiveObject();
   if(active && active.isEditing) return;
