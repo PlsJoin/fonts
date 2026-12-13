@@ -1,4 +1,4 @@
-const CACHE = "inc-edit-v45";
+const CACHE = "inc-edit-v46";
 const RUNTIME = "inc-edit-runtime";
 const FILES = ["./", "./index.html", "./edit.html", "./fabric.min.js", "./opentype.min.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon.svg"];
 

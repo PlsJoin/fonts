@@ -1405,6 +1405,7 @@ function saveHistory(){
   if(isLoadingHistory) return;
   normalizeTextStyles();
   const json = JSON.stringify(canvasToJSON());
+  if(history[historyIndex] === json){ saveProject(); return; }
   history = history.slice(0, historyIndex+1);
   history.push(json);
   if(history.length > 60) history.shift();
