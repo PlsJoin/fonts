@@ -857,7 +857,7 @@ const InkBrush = fabric.util.createClass(fabric.BaseBrush, {
 });
 let penType="pen",penWidth=5,penColor="#111111";
 function hexToRgba(hex,a){const n=parseInt(hex.slice(1),16);return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"}
-function applyPenBrush(){if(!canvas||penType==="eraser")return;let b;if(penType==="spray"){b=new fabric.SprayBrush(canvas);b.density=25}else if(penType==="circle"){b=new fabric.CircleBrush(canvas)}else if(penType==="fude"||penType==="pen"||penType==="square"||penType==="marker"){b=new InkBrush(canvas);b.taper=penType==="fude"}else{b=new fabric.PencilBrush(canvas);b.decimate=0.15}b.width=penWidth;b.color=penType==="marker"?hexToRgba(penColor,0.4):penColor;canvas.freeDrawingBrush=b}
+function applyPenBrush(){if(!canvas||penType==="eraser")return;let b;if(penType==="spray"){b=new fabric.SprayBrush(canvas);b.density=25}else if(penType==="circle"){b=new fabric.CircleBrush(canvas)}else if(penType==="fude"||penType==="pen"||penType==="square"||penType==="marker"){b=new fabric.PencilBrush(canvas);b.decimate=0.15}else{b=new fabric.PencilBrush(canvas);b.decimate=0.15}b.width=penWidth;b.color=penType==="marker"?hexToRgba(penColor,0.4):penColor;canvas.freeDrawingBrush=b}
 function setPenType(t){penType=t;if(t==="eraser"){canvas.isDrawingMode=false}else{if(currentTool==="pen")canvas.isDrawingMode=true;applyPenBrush()}updateProperties()}
 function penPanel(){
   return `<div class="sec-title">ペン</div>
@@ -872,7 +872,7 @@ function penPanel(){
   </div></div>
   <div class="row"><span class="label">太さ</span><input type="range" id="penWidthRange" min="1" max="60" value="${penWidth}" oninput="setPenWidth(this.value)"><input class="num" type="number" id="penWidthNum" value="${penWidth}" onchange="setPenWidth(this.value)"></div>
   <div class="row"><span class="label">色</span><input type="color" value="${penColor}" oninput="setPenColor(this.value)"></div>
-  <p class="hint">${activeDrawingLayer ? "描画先：" + esc(activeDrawingLayer.customName || "描画レイヤー") : "描画レイヤー未選択（線はオブジェクトになります）"}<br>筆圧：<span id="pressureValue">未検知</span></p>`;
+  <p class="hint">${activeDrawingLayer ? "描画先：" + esc(activeDrawingLayer.customName || "描画レイヤー") : "描画レイヤー未選択（線はオブジェクトになります）"}</p>`;
 }
 document.addEventListener("pointermove", function(e){
   const el = document.getElementById("pressureValue");
