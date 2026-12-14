@@ -1401,7 +1401,14 @@ function deleteLayerObj(obj){
   canvas.remove(obj); canvas.renderAll(); saveHistory(); updateUI();
 }
 /* ========= 履歴 ========= */
+let historyTimer = null;
 function saveHistory(){
+  if(isLoadingHistory) return;
+  clearTimeout(historyTimer);
+  historyTimer = setTimeout(saveHistoryNow, 60);
+}
+function saveHistoryNow(){
+  historyTimer = null;
   if(isLoadingHistory) return;
   normalizeTextStyles();
   const json = JSON.stringify(canvasToJSON());
@@ -1421,8 +1428,8 @@ function loadHistory(json){
     canvas.renderAll(); isLoadingHistory = false; updateUI();
   });
 }
-function undo(){ if(historyIndex<=0) return; historyIndex--; loadHistory(history[historyIndex]); updateUndoBtns(); }
-function redo(){ if(historyIndex>=history.length-1) return; historyIndex++; loadHistory(history[historyIndex]); updateUndoBtns(); }
+function undo(){ if(historyTimer){ clearTimeout(historyTimer); saveHistoryNow(); } if(historyIndex<=0) return; historyIndex--; loadHistory(history[historyIndex]); updateUndoBtns(); }
+function redo(){ if(historyTimer){ clearTimeout(historyTimer); saveHistoryNow(); } if(historyIndex>=history.length-1) return; historyIndex++; loadHistory(history[historyIndex]); updateUndoBtns(); }
 function updateUndoBtns(){
   const u = document.getElementById("undoBtn"), r = document.getElementById("redoBtn");
   if(u) u.disabled = historyIndex<=0;
