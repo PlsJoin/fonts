@@ -1857,6 +1857,19 @@ function saveProject(){
   } else { applyGridBackground(); saveHistory(); updateUI(); }
   }catch(e){ isLoadingHistory = false; }
 })();
+
+canvas.on("after:render", function(){
+  if(suppressGrid) return;
+  const ctx = canvas.contextContainer;
+  const v = canvas.viewportTransform;
+  const r = canvas.getRetinaScaling ? canvas.getRetinaScaling() : 1;
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.strokeStyle = "rgba(150,150,160,.9)";
+  ctx.lineWidth = Math.max(1, r);
+  ctx.strokeRect(v[4]*r + .5, v[5]*r + .5, canvasWidth*v[0]*r - 1, canvasHeight*v[3]*r - 1);
+  ctx.restore();
+});
 canvas.on("object:added", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
 canvas.on("object:removed", function(){ if(!isLoadingHistory){ saveHistory(); updateLayers(); } });
 canvas.on("object:modified", function(){ if(!isLoadingHistory){ saveHistory(); updateProperties(); } });
