@@ -42,7 +42,7 @@ input,select,textarea{font-family:inherit;color:var(--text)}
 .rail-btn.danger:hover{background:#3a1d1d;color:var(--danger)}
 /* ===== ワークスペース ===== */
 .workspace{flex:1;position:relative;overflow:auto;background-color:#080809;background-image:linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;display:flex;align-items:center;justify-content:center;min-width:0}
-.canvas-wrap{position:relative;box-shadow:0 10px 44px rgba(0,0,0,.65);flex-shrink:0;margin:auto}
+.canvas-wrap{position:relative;flex-shrink:0;margin:auto}
 .zoom-pill{position:absolute;left:14px;bottom:14px;z-index:20;display:flex;align-items:center;gap:2px;background:rgba(19,19,21,.94);border:1px solid var(--border2);border-radius:3px;padding:3px}
 .zoom-pill button{height:28px;min-width:28px;padding:0 8px;font-size:12px;color:var(--muted);border-radius:2px}
 .zoom-pill button:hover{background:var(--panel3);color:var(--text)}
@@ -304,6 +304,8 @@ fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff",
 fabric.Object.prototype.customType = "";
 const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale","strokeImageSrc","fillGradOn","fillGradColors","fillBaseColor","strokeBaseColor","globalCompositeOperation","adjBrightness","adjContrast","adjSaturation","adjHue","maskShape","maskInset"];
 let canvasWidth = 1200, canvasHeight = 800;
+const ART_MARGIN = 600;
+let artboardBg = "#ffffff";
 /* ========= 背景表示（白紙／グリッド）とスナップ ========= */
 const GRID_SIZE = 24;
 let bgMode = "plain";
@@ -325,6 +327,8 @@ function makeGridImage(){
   const c = document.createElement("canvas");
   c.width = canvasWidth; c.height = canvasHeight;
   const x = c.getContext("2d");
+  x.fillStyle = artboardBg; x.fillRect(0,0,canvasWidth,canvasHeight);
+  if(bgMode !== "grid"){ x.strokeStyle="rgba(120,120,130,.8)"; x.lineWidth=1; x.strokeRect(.5,.5,canvasWidth-1,canvasHeight-1); return new fabric.Image(c); }
   x.lineWidth = 1;
   x.beginPath();
   for(let gx = GRID_SIZE; gx < canvasWidth; gx += GRID_SIZE){
@@ -347,17 +351,14 @@ function makeGridImage(){
   return new fabric.Image(c);
 }
 function applyGridBackground(){
-  if(bgMode === "grid"){
-    canvas.setBackgroundImage(makeGridImage(), canvas.renderAll.bind(canvas));
-  } else {
-    canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
-  }
+  canvas.backgroundColor = null;
+  canvas.setBackgroundImage(makeGridImage(), canvas.renderAll.bind(canvas));
 }
 function canvasToJSON(){
   const bg = canvas.backgroundImage;
-  if(bgMode === "grid" && bg) canvas.backgroundImage = null;
+  canvas.backgroundImage = null;
   const json = canvas.toJSON(JSON_PROPS);
-  if(bgMode === "grid" && bg) canvas.backgroundImage = bg;
+  canvas.backgroundImage = bg;
   return json;
 }
 syncBgBtns();
@@ -1508,15 +1509,16 @@ function selectAllObjects(){
 }
 /* ========= ズーム・キャンバス ========= */
 function applyZoom(){
-  canvas.setZoom(zoom);
-  canvas.setDimensions({ width: canvasWidth*zoom, height: canvasHeight*zoom });
+  canvas.setDimensions({ width: (canvasWidth+ART_MARGIN*2)*zoom, height: (canvasHeight+ART_MARGIN*2)*zoom });
+  canvas.setViewportTransform([zoom,0,0,zoom,ART_MARGIN*zoom,ART_MARGIN*zoom]);
   const wrap = document.getElementById("canvasWrap");
-  if(wrap){ wrap.style.width = (canvasWidth*zoom)+"px"; wrap.style.height = (canvasHeight*zoom)+"px"; }
+  if(wrap){ wrap.style.width = ((canvasWidth+ART_MARGIN*2)*zoom)+"px"; wrap.style.height = ((canvasHeight+ART_MARGIN*2)*zoom)+"px"; }
   document.getElementById("zoomValue").textContent = Math.round(zoom*100)+"%";
+  applyPan();
 }
 function changeZoom(d){ zoom += d; zoom = Math.max(0.1, Math.min(3, zoom)); applyZoom(); }
 let spacePan = false, dragPan = null, panX = 0, panY = 0;
-function applyPan(){ const w = document.getElementById("canvasWrap"); if(w) w.style.transform = "translate(" + panX + "px," + panY + "px)"; }
+function applyPan(){ const w = document.getElementById("canvasWrap"); if(w) w.style.transform = "translate(" + (panX-ART_MARGIN*zoom) + "px," + (panY-ART_MARGIN*zoom) + "px)"; }
 function setPanCapture(on){
   const w = document.getElementById("canvasWrap"); if(w) w.style.pointerEvents = on ? "none" : "";
   const a = document.getElementById("canvasArea"); if(a) a.style.cursor = on ? "grab" : "";
@@ -1571,12 +1573,11 @@ function fitZoom(){
   panX = 0; panY = 0; applyPan(); area.scrollLeft = 0; area.scrollTop = 0;
   applyZoom();
 }
-function setCanvasBg(v){ canvas.setBackgroundColor(v, canvas.renderAll.bind(canvas)); saveProject(); }
+function setCanvasBg(v){ artboardBg = v; applyGridBackground(); saveProject(); }
 function applyCanvasSize(){
   const w = Math.max(100, Math.min(4000, Number(document.getElementById("canvasW").value)||1200));
   const h = Math.max(100, Math.min(4000, Number(document.getElementById("canvasH").value)||800));
   canvasWidth = w; canvasHeight = h;
-  canvas.setWidth(w); canvas.setHeight(h);
   applyZoom(); applyGridBackground(); saveHistory();
 }
 /* ========= 書き出し ========= */
@@ -1611,12 +1612,12 @@ function downloadPNG(){
   const transparent = document.getElementById("transparentBg").checked;
   const oldZoom = zoom;
   suppressGrid = true;
-  canvas.setZoom(1); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
+  canvas.setViewportTransform([1,0,0,1,0,0]); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
   canvas.discardActiveObject(); canvas.renderAll();
   const oldBg = canvas.backgroundColor;
   const oldBgImg = canvas.backgroundImage;
-  if(oldBgImg) canvas.backgroundImage = null;
-  if(transparent && format !== "pdf") canvas.backgroundColor = null;
+  canvas.backgroundImage = null;
+  canvas.backgroundColor = (transparent && format !== "pdf") ? null : artboardBg;
   let url, name;
   if(format === "svg"){
     const blob = new Blob([canvas.toSVG()], { type: "image/svg+xml" });
@@ -1629,8 +1630,8 @@ function downloadPNG(){
     url = canvas.toDataURL({ format: format, multiplier: scale });
     name = "incedit." + (format === "jpeg" ? "jpg" : format);
   }
-  canvas.backgroundColor = oldBg;
-  if(oldBgImg) canvas.backgroundImage = oldBgImg;
+  canvas.backgroundColor = null;
+  canvas.backgroundImage = oldBgImg;
   zoom = oldZoom; applyZoom(); suppressGrid = false; canvas.renderAll();
   const a = document.createElement("a"); a.href = url; a.download = name; a.click();
   if(format === "svg" || format === "pdf") setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
@@ -1794,12 +1795,12 @@ function captureThumb(){
   let oldBgImg = null;
   try{
     const oldZoom = zoom;
-    canvas.setZoom(1); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
+    canvas.setViewportTransform([1,0,0,1,0,0]); canvas.setDimensions({ width: canvasWidth, height: canvasHeight });
     canvas.discardActiveObject(); canvas.renderAll();
     oldBgImg = canvas.backgroundImage;
-    if(oldBgImg) canvas.backgroundImage = null;
+    canvas.backgroundImage = null; canvas.backgroundColor = artboardBg;
     const url = canvas.toDataURL({ format: "jpeg", quality: 0.72, multiplier: Math.min(1, 300 / canvasWidth) });
-    if(oldBgImg) canvas.backgroundImage = oldBgImg;
+    canvas.backgroundImage = oldBgImg; canvas.backgroundColor = null;
     zoom = oldZoom; applyZoom(); suppressGrid = false; canvas.renderAll();
     return url;
   }catch(e){ if(oldBgImg) canvas.backgroundImage = oldBgImg; suppressGrid = false; return null; }
@@ -1822,7 +1823,7 @@ function saveProject(){
     const data = {
       json: canvasToJSON(),
       width: canvasWidth, height: canvasHeight,
-      bg: typeof canvas.backgroundColor==="string" ? canvas.backgroundColor : "#ffffff"
+      bg: artboardBg
     };
     localStorage.setItem("logo-maker-autosave-v1", JSON.stringify(data));
     const proj = currentProject();
@@ -1841,11 +1842,10 @@ function saveProject(){
     isLoadingHistory = true;
     if(data.width){ canvasWidth = data.width; document.getElementById("canvasW").value = data.width; }
     if(data.height){ canvasHeight = data.height; document.getElementById("canvasH").value = data.height; }
-    canvas.setWidth(canvasWidth); canvas.setHeight(canvasHeight);
-    if(data.bg) document.getElementById("canvasBg").value = data.bg;
+    if(data.bg){ artboardBg = data.bg; document.getElementById("canvasBg").value = data.bg; }
     canvas.loadFromJSON(data.json, function(){
       try{
-        canvas.setBackgroundColor(data.bg || "#ffffff", canvas.renderAll.bind(canvas));
+        artboardBg = data.bg || "#ffffff";
         applyGridBackground();
         canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); if(o.strokeImageSrc) applyStrokeImage(o); applyAdjust(o); applyMask(o); });
         normalizeTextStyles();
