@@ -1353,7 +1353,7 @@ function getObjectLabel(o){
   switch(o.customType){
     case "image": return "画像"; case "rect": return "四角"; case "circle": return "丸";
     case "triangle": return "三角"; case "star": return "星"; case "line": return "線";
-    case "path": return "ペンの線"; default: return o.type==="group" ? "グループ" : "オブジェクト";
+    case "path": return "ペンの線"; case "drawingLayer": return "描画レイヤー"; default: return o.type==="group" ? "グループ" : "オブジェクト";
   }
 }
 function updateLayers(){
@@ -1365,9 +1365,7 @@ function updateLayersInner(){
   const objs = canvas.getObjects();
   if(!objs.length){ list.innerHTML = '<div class="layer-empty">まだ何もありません。左のツールから文字や図形を追加できます。</div>'; return; }
   const active = getActive();
-  const drawingLayers = objs.filter(o=>o.customType==="drawingLayer").reverse();
-  const ordered = drawingLayers.map(o=>({obj:o}));
-  if(!ordered.length){ list.innerHTML = '<div class="layer-empty">描画レイヤーはまだありません。「＋ 面」で追加できます。</div>'; return; }
+  const ordered = objs.slice().reverse().map(o=>({obj:o}));
   ordered.forEach(entry=>{
     if(entry.section){
       const h = document.createElement("div");
@@ -1409,6 +1407,14 @@ function updateLayersInner(){
       name.ondblclick = e=>{ e.stopPropagation(); startRename(obj); };
       item.appendChild(name);
     }
+    const up = document.createElement("button");
+    up.className = "lbtn"; up.textContent = "↑"; up.title = "前に出す";
+    up.onclick = e=>{ e.stopPropagation(); canvas.bringForward(obj); canvas.renderAll(); saveHistory(); updateLayers(); };
+    item.appendChild(up);
+    const down = document.createElement("button");
+    down.className = "lbtn"; down.textContent = "↓"; down.title = "後ろに送る";
+    down.onclick = e=>{ e.stopPropagation(); canvas.sendBackwards(obj); canvas.renderAll(); saveHistory(); updateLayers(); };
+    item.appendChild(down);
     const del = document.createElement("button");
     del.className = "lbtn del"; del.innerHTML = ICONS.trash; del.title = "削除";
     del.onclick = e=>{ e.stopPropagation(); deleteLayerObj(obj); };
