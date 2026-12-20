@@ -146,6 +146,13 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .check{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer}
 .check input{width:16px;height:16px;accent-color:var(--accent)}
+/* 16×16ピクセル編集 */
+.px-modal{max-width:460px}
+.px-stage{display:flex;justify-content:center;padding:10px;background:var(--panel2);border:1px solid var(--border2)}
+#pxCanvas{width:min(320px,80vw);height:min(320px,80vw);image-rendering:pixelated;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#3a3a41 0% 25%,#2a2a30 0% 50%) 0 0/20px 20px}
+.px-palette{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.px-swatch{width:22px;height:22px;border:1px solid var(--border2);padding:0}
+.px-swatch.on{outline:2px solid var(--accent);outline-offset:1px}
 @media (max-width:900px){
   .side{position:fixed;top:0;right:0;bottom:0;transform:translateX(105%);transition:transform .25s;box-shadow:-14px 0 34px rgba(0,0,0,.5);width:min(300px,86vw)}
   .side.open{transform:translateX(0)}
@@ -277,6 +284,26 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   </div>
 </div>
 
+<!-- 16×16ピクセル編集モーダル -->
+<div class="modal-bg" id="pxModal">
+  <div class="modal px-modal">
+    <h2>16×16ピクセル編集</h2>
+    <p>マスを押す・なぞると塗れます。スポイトで色を取り、消しゴムで透明にできます。</p>
+    <div class="row"><span class="label">道具</span><div class="seg">
+      <button id="pxToolPaint" class="on" onclick="setPxTool('paint')">塗る</button>
+      <button id="pxToolErase" onclick="setPxTool('erase')">消しゴム</button>
+      <button id="pxToolPick" onclick="setPxTool('pick')">スポイト</button>
+    </div></div>
+    <div class="row"><span class="label">色</span><input type="color" id="pxColor" value="#111111" oninput="pxPaintColor=this.value;markPxSwatches()"><button class="btn" onclick="pxUndo()">1つ戻す</button></div>
+    <div class="px-stage"><canvas id="pxCanvas" width="320" height="320"></canvas></div>
+    <div class="px-palette" id="pxPalette"></div>
+    <div class="actions">
+      <button class="btn" onclick="closePxEditor()">キャンセル</button>
+      <button class="btn primary" onclick="applyPxEditor()">レイヤーに反映</button>
+    </div>
+  </div>
+</div>
+
 <!-- アプリ版の入れ方モーダル -->
 <div class="modal-bg" id="installModal">
   <div class="modal">
@@ -301,7 +328,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 const canvas = new fabric.Canvas("canvas", { preserveObjectStacking: true, backgroundColor: "#ffffff", selectionColor: "rgba(13,153,255,0.12)", selectionBorderColor: "#0d99ff", selectionLineWidth: 1 });
 fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#0d99ff", cornerSize: 9, cornerStyle: "rect", borderColor: "#0d99ff", borderScaleFactor: 1.4, padding: 0 });
 fabric.Object.prototype.customType = "";
-const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale","strokeImageSrc","fillGradOn","fillGradColors","fillGradStrength","fillGradMode","fillBaseColor","strokeBaseColor","globalCompositeOperation","adjBrightness","adjContrast","adjSaturation","adjHue","maskShape","maskInset"];
+const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale","strokeImageSrc","fillGradOn","fillGradColors","fillGradStrength","fillGradMode","fillBaseColor","strokeBaseColor","globalCompositeOperation","adjBrightness","adjContrast","adjSaturation","adjHue","maskShape","maskInset","pixelIcon","pixelOrigSrc"];
 let canvasWidth = 1200, canvasHeight = 800;
 const ART_MARGIN = 600;
 let artboardBg = "#ffffff";
@@ -919,7 +946,18 @@ function imagePanel(o){
   <div class="sec-title" style="margin-top:14px">枠線</div>
   <div class="row"><span class="label">色</span><input type="color" value="${typeof o.stroke==='string'?o.stroke:'#000000'}" oninput="setStrokeColor(this.value)"><button class="btn" onclick="pickStrokeImage()">画像</button></div>
   ${o.strokeImageSrc ? `<div class="row"><span class="label"></span><div class="gradient-preview" style="flex:1;margin:0;background-image:url('${o.strokeImageSrc}');background-size:cover;background-position:center"></div><button class="btn" onclick="clearStrokeImage()">取り消す</button></div>` : ""}
-  <div class="row"><span class="label">太さ</span><input type="range" min="0" max="40" value="${o.strokeWidth||0}" oninput="setStrokeWidth(this.value)"><input class="num" type="number" value="${o.strokeWidth||0}" onchange="setStrokeWidth(this.value)"></div>`;
+  <div class="row"><span class="label">太さ</span><input type="range" min="0" max="40" value="${o.strokeWidth||0}" oninput="setStrokeWidth(this.value)"><input class="num" type="number" value="${o.strokeWidth||0}" onchange="setStrokeWidth(this.value)"></div>
+  <div class="sec-title" style="margin-top:14px">16×16アイコン</div>
+  <div class="row"><span class="label">色数</span><input type="range" min="2" max="64" value="${pxColors}" oninput="pxColors=Number(this.value);document.getElementById('pxColorsNum').value=this.value"><input class="num" id="pxColorsNum" type="number" min="2" max="64" value="${pxColors}" onchange="pxColors=Math.max(2,Math.min(64,Number(this.value)||16))"></div>
+  <div class="row"><span class="label">輪郭</span><input type="range" min="0" max="100" value="${pxOutline}" oninput="pxOutline=Number(this.value);document.getElementById('pxOutlineNum').value=this.value"><input class="num" id="pxOutlineNum" type="number" min="0" max="100" value="${pxOutline}" onchange="pxOutline=Math.max(0,Math.min(100,Number(this.value)||0))"></div>
+  <div class="row"><span class="label">透明度</span><input type="range" min="0" max="100" value="${pxAlpha}" oninput="pxAlpha=Number(this.value);document.getElementById('pxAlphaNum').value=this.value"><input class="num" id="pxAlphaNum" type="number" min="0" max="100" value="${pxAlpha}" onchange="pxAlpha=Math.max(0,Math.min(100,Number(this.value)||0))"></div>
+  <p class="hint" style="margin:0 0 8px">透明度は、薄い部分を透明にする境目です。中央を正方形に切り取って16×16化します。</p>
+  <div class="btn-grid">
+    <button class="btn primary" onclick="pixelizeLayer()">16×16化する</button>
+    <button class="btn" onclick="openPxEditor()">ピクセル編集</button>
+    <button class="btn" onclick="exportLayerPNG(16)">PNG 16×16</button>
+    <button class="btn" onclick="exportLayerPNG(256)">PNG 256×256</button>
+  </div>`;
 }
 function fillPanel(o){
   const isGrad = o.fill && typeof o.fill==="object" && o.fill.colorStops;
@@ -1647,6 +1685,230 @@ document.addEventListener("paste", function(e){
   if(!items) return;
   for(const it of items){ if(it.type && it.type.startsWith("image/")){ loadImageFile(it.getAsFile()); break; } }
 });
+/* ========= 16×16アイコン化・ピクセル編集 ========= */
+let pxColors = 16, pxOutline = 50, pxAlpha = 35;
+let pxTool = "paint", pxPaintColor = "#111111", pxData = null, pxUndoStack = [], pxDrawing = false;
+function pxSourceCanvas(o, size){
+  const el = o.getElement();
+  const c = document.createElement("canvas"); c.width = size; c.height = size;
+  const x = c.getContext("2d");
+  const sw = el.naturalWidth || el.width, sh = el.naturalHeight || el.height;
+  const side = Math.min(sw, sh);
+  x.imageSmoothingEnabled = true;
+  x.drawImage(el, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, size, size);
+  return c;
+}
+function pxQuantize(data, maxColors){
+  const pts = [];
+  for(let i = 0; i < data.length; i += 4){ if(data[i + 3] > 0) pts.push([data[i], data[i + 1], data[i + 2]]); }
+  if(!pts.length) return;
+  const uniq = new Map();
+  pts.forEach(p => uniq.set(p.join(","), p));
+  let centers = Array.from(uniq.values());
+  if(centers.length > maxColors){
+    centers = [];
+    const step = pts.length / maxColors;
+    for(let i = 0; i < maxColors; i++) centers.push(pts[Math.floor(i * step)].slice());
+    for(let iter = 0; iter < 12; iter++){
+      const sums = centers.map(() => [0, 0, 0, 0]);
+      pts.forEach(p => {
+        let best = 0, bd = Infinity;
+        centers.forEach((c, ci) => { const d = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2; if(d < bd){ bd = d; best = ci; } });
+        sums[best][0] += p[0]; sums[best][1] += p[1]; sums[best][2] += p[2]; sums[best][3]++;
+      });
+      centers = centers.map((c, ci) => sums[ci][3] ? [sums[ci][0]/sums[ci][3], sums[ci][1]/sums[ci][3], sums[ci][2]/sums[ci][3]] : c);
+    }
+  }
+  for(let i = 0; i < data.length; i += 4){
+    if(data[i + 3] === 0) continue;
+    let best = centers[0], bd = Infinity;
+    centers.forEach(c => { const d = (data[i]-c[0])**2 + (data[i+1]-c[1])**2 + (data[i+2]-c[2])**2; if(d < bd){ bd = d; best = c; } });
+    data[i] = Math.round(best[0]); data[i + 1] = Math.round(best[1]); data[i + 2] = Math.round(best[2]);
+  }
+}
+function pxConvert(o){
+  const src = pxSourceCanvas(o, 16);
+  const x = src.getContext("2d");
+  const img = x.getImageData(0, 0, 16, 16);
+  const d = img.data;
+  const thresh = pxAlpha / 100 * 255;
+  for(let i = 0; i < d.length; i += 4){ d[i + 3] = d[i + 3] < thresh ? 0 : 255; }
+  pxQuantize(d, pxColors);
+  if(pxOutline > 0){
+    const copy = new Uint8ClampedArray(d);
+    const f = pxOutline / 100;
+    for(let py = 0; py < 16; py++) for(let px = 0; px < 16; px++){
+      const i = (py * 16 + px) * 4;
+      if(copy[i + 3] === 0) continue;
+      let edge = false;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(v){
+        const nx = px + v[0], ny = py + v[1];
+        if(nx < 0 || ny < 0 || nx > 15 || ny > 15 || copy[(ny * 16 + nx) * 4 + 3] === 0) edge = true;
+      });
+      if(edge){ d[i] = Math.round(d[i] * (1 - f)); d[i + 1] = Math.round(d[i + 1] * (1 - f)); d[i + 2] = Math.round(d[i + 2] * (1 - f)); }
+    }
+  }
+  x.putImageData(img, 0, 0);
+  return src;
+}
+function pxApplyToLayer(o, pxCanvas){
+  const dispW = o.width * (o.scaleX || 1), dispH = o.height * (o.scaleY || 1);
+  const side = Math.max(dispW, dispH) || 320;
+  o.setElement(pxCanvas);
+  o.set({ width: 16, height: 16, scaleX: side / 16, scaleY: side / 16, imageSmoothing: false, pixelIcon: true, cropX: 0, cropY: 0 });
+  o.dirty = true; o.setCoords();
+  canvas.renderAll(); saveHistory(); updateUI();
+}
+function pixelizeLayer(){
+  const o = getActive();
+  if(!o || o.type !== "image") return;
+  if(!o.pixelOrigSrc){
+    try{ o.pixelOrigSrc = pxSourceCanvas(o, 256).toDataURL("image/png"); }catch(e){}
+  }
+  const finish = function(){ pxApplyToLayer(o, pxConvert(o)); showToast("16×16化しました"); };
+  if(o.pixelIcon && o.pixelOrigSrc){
+    const img = new Image();
+    img.onload = function(){
+      const keep = o.getElement();
+      o.setElement(img);
+      const out = pxConvert(o);
+      o.setElement(keep);
+      pxApplyToLayer(o, out);
+      showToast("16×16化しました");
+    };
+    img.src = o.pixelOrigSrc;
+  } else finish();
+}
+function pxCurrentCanvas(o){
+  if(o.pixelIcon && (o.width === 16 || (o.getElement() && o.getElement().width === 16))){
+    const c = document.createElement("canvas"); c.width = 16; c.height = 16;
+    c.getContext("2d").drawImage(o.getElement(), 0, 0, 16, 16);
+    return c;
+  }
+  return pxConvert(o);
+}
+function exportLayerPNG(size){
+  const o = getActive();
+  if(!o || o.type !== "image") return;
+  const src = pxCurrentCanvas(o);
+  const c = document.createElement("canvas"); c.width = size; c.height = size;
+  const x = c.getContext("2d");
+  x.imageSmoothingEnabled = false;
+  x.drawImage(src, 0, 0, size, size);
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = "icon-" + size + "x" + size + ".png";
+  a.click();
+}
+function setPxTool(t){
+  pxTool = t;
+  document.getElementById("pxToolPaint").classList.toggle("on", t === "paint");
+  document.getElementById("pxToolErase").classList.toggle("on", t === "erase");
+  document.getElementById("pxToolPick").classList.toggle("on", t === "pick");
+}
+function pxHex(r, g, b){ return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join(""); }
+function openPxEditor(){
+  const o = getActive();
+  if(!o || o.type !== "image") return;
+  const src = pxCurrentCanvas(o);
+  pxData = src.getContext("2d").getImageData(0, 0, 16, 16);
+  pxUndoStack = [];
+  setPxTool("paint");
+  buildPxPalette();
+  drawPxEditor();
+  document.getElementById("pxModal").classList.add("open");
+}
+function closePxEditor(){ document.getElementById("pxModal").classList.remove("open"); }
+function buildPxPalette(){
+  const seen = new Map();
+  const d = pxData.data;
+  for(let i = 0; i < d.length; i += 4){ if(d[i + 3] > 0) seen.set(pxHex(d[i], d[i + 1], d[i + 2]), true); }
+  const pal = document.getElementById("pxPalette");
+  pal.innerHTML = "";
+  Array.from(seen.keys()).slice(0, 64).forEach(function(hex){
+    const b = document.createElement("button");
+    b.className = "px-swatch"; b.style.background = hex; b.title = hex; b.dataset.hex = hex;
+    b.onclick = function(){ pxPaintColor = hex; document.getElementById("pxColor").value = hex; setPxTool("paint"); markPxSwatches(); };
+    pal.appendChild(b);
+  });
+  markPxSwatches();
+}
+function markPxSwatches(){
+  document.querySelectorAll(".px-swatch").forEach(b => b.classList.toggle("on", b.dataset.hex === pxPaintColor));
+}
+function drawPxEditor(){
+  const cv = document.getElementById("pxCanvas");
+  const x = cv.getContext("2d");
+  const cell = cv.width / 16;
+  x.clearRect(0, 0, cv.width, cv.height);
+  const d = pxData.data;
+  for(let py = 0; py < 16; py++) for(let px = 0; px < 16; px++){
+    const i = (py * 16 + px) * 4;
+    if(d[i + 3] > 0){ x.fillStyle = "rgba(" + d[i] + "," + d[i + 1] + "," + d[i + 2] + "," + (d[i + 3] / 255) + ")"; x.fillRect(px * cell, py * cell, cell, cell); }
+  }
+  x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 1;
+  for(let i = 0; i <= 16; i++){
+    x.beginPath(); x.moveTo(i * cell + .5, 0); x.lineTo(i * cell + .5, cv.height); x.stroke();
+    x.beginPath(); x.moveTo(0, i * cell + .5); x.lineTo(cv.width, i * cell + .5); x.stroke();
+  }
+}
+function pxCellFromEvent(e){
+  const cv = document.getElementById("pxCanvas");
+  const r = cv.getBoundingClientRect();
+  const px = Math.floor((e.clientX - r.left) / r.width * 16);
+  const py = Math.floor((e.clientY - r.top) / r.height * 16);
+  if(px < 0 || py < 0 || px > 15 || py > 15) return null;
+  return [px, py];
+}
+function pxPaintAt(e){
+  const cell = pxCellFromEvent(e);
+  if(!cell || !pxData) return;
+  const i = (cell[1] * 16 + cell[0]) * 4;
+  const d = pxData.data;
+  if(pxTool === "pick"){
+    if(d[i + 3] > 0){
+      pxPaintColor = pxHex(d[i], d[i + 1], d[i + 2]);
+      document.getElementById("pxColor").value = pxPaintColor;
+      markPxSwatches();
+    }
+    setPxTool("paint");
+    return;
+  }
+  if(pxTool === "erase"){ d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; d[i + 3] = 0; }
+  else {
+    const n = parseInt(pxPaintColor.slice(1), 16);
+    d[i] = (n >> 16) & 255; d[i + 1] = (n >> 8) & 255; d[i + 2] = n & 255; d[i + 3] = 255;
+  }
+  drawPxEditor();
+}
+function pxUndo(){
+  if(!pxUndoStack.length) return;
+  pxData = pxUndoStack.pop();
+  drawPxEditor();
+}
+function applyPxEditor(){
+  const o = getActive();
+  if(!o || o.type !== "image" || !pxData) return;
+  const c = document.createElement("canvas"); c.width = 16; c.height = 16;
+  c.getContext("2d").putImageData(pxData, 0, 0);
+  closePxEditor();
+  pxApplyToLayer(o, c);
+  showToast("ピクセル編集を反映しました");
+}
+(function initPxEditor(){
+  const cv = document.getElementById("pxCanvas");
+  cv.addEventListener("pointerdown", function(e){
+    if(!pxData) return;
+    pxUndoStack.push(new ImageData(new Uint8ClampedArray(pxData.data), 16, 16));
+    if(pxUndoStack.length > 50) pxUndoStack.shift();
+    pxDrawing = true;
+    cv.setPointerCapture(e.pointerId);
+    pxPaintAt(e);
+  });
+  cv.addEventListener("pointermove", function(e){ if(pxDrawing && pxTool !== "pick") pxPaintAt(e); });
+  cv.addEventListener("pointerup", function(){ pxDrawing = false; buildPxPalette(); });
+  document.getElementById("pxModal").addEventListener("click", function(e){ if(e.target === this) closePxEditor(); });
+})();
 /* ========= インストール ========= */
 let deferredInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", function(e){
