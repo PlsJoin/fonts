@@ -46,7 +46,8 @@ input,select,textarea{font-family:inherit;color:var(--text)}
 .zoom-pill button{height:28px;min-width:28px;padding:0 8px;font-size:12px;color:var(--muted);border-radius:2px}
 .zoom-pill button:hover{background:var(--panel3);color:var(--text)}
 .zoom-pill .zv{min-width:46px;text-align:center;font-size:12px;color:var(--text)}
-.panel-toggle{display:none;position:absolute;top:12px;right:12px;z-index:25;background:rgba(19,19,21,.94);border:1px solid var(--border2);color:var(--text);height:36px;padding:0 14px;font-size:12px;border-radius:3px}
+.panel-toggle{display:block;position:absolute;top:12px;right:12px;z-index:60;background:rgba(19,19,21,.94);border:1px solid var(--border2);color:var(--text);min-height:44px;min-width:44px;padding:0 14px;font-size:13px;border-radius:2px;cursor:pointer}
+.panel-toggle:hover{background:var(--panel3)}
 .font-btn{flex:1;display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border:1px solid var(--border2);color:var(--text);padding:7px 10px;font-size:15px;cursor:pointer;border-radius:3px;min-width:0}
 .font-btn span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .font-panel{margin:0 0 8px}
@@ -156,7 +157,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 @media (max-width:900px){
   .side{position:fixed;top:0;right:0;bottom:0;transform:translateX(105%);transition:transform .25s;box-shadow:-14px 0 34px rgba(0,0,0,.5);width:min(300px,86vw)}
   .side.open{transform:translateX(0)}
-  .panel-toggle{display:block}
+  .panel-toggle{top:10px;right:10px;min-height:48px;padding:0 16px;font-size:14px}
   .zoom-pill{left:10px;bottom:10px}
   #installCard{right:10px;bottom:52px}
 }
@@ -200,7 +201,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
       <span class="zv" id="zoomValue">100%</span>
       <button onclick="changeZoom(0.1)" title="拡大">＋</button>
     </div>
-    <button class="panel-toggle" id="panelToggle" onclick="togglePanel()">パネル</button>
+    <button class="panel-toggle" id="panelToggle" onclick="togglePanel()" aria-expanded="true" title="右パネルを開閉">▶ パネル</button>
     <div class="save-toast" id="saveToast">自動保存しました</div>
     <div id="installCard">
       <div class="ic-title">アプリ版がおすすめ！</div>
@@ -656,7 +657,10 @@ function setTool(tool){
   setPanCapture(tool === "pan" || spacePan);
   updateProperties();
 }
-function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900) rb.classList.toggle("open"); else rb.classList.toggle("collapsed");}
+function panelIsOpen(){const rb=document.getElementById("rightbar"); if(!rb) return false; return window.innerWidth<=900 ? rb.classList.contains("open") : !rb.classList.contains("collapsed");}
+function syncPanelToggle(){const btn=document.getElementById("panelToggle"); if(!btn) return; const open=panelIsOpen(); btn.textContent=(open?"▶":"◀")+" パネル"; btn.setAttribute("aria-expanded", open?"true":"false");}
+function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900) rb.classList.toggle("open"); else rb.classList.toggle("collapsed"); syncPanelToggle();}
+window.addEventListener("resize", syncPanelToggle);
 function toggleShapePicker(e){
   if(e)e.stopPropagation();
   const picker = document.getElementById("shapePicker");
@@ -2096,6 +2100,7 @@ document.getElementById("canvasArea").addEventListener("pointerdown", function()
 canvas.on("text:changed", function(){ updateLayers(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 setTimeout(fitZoom, 60);
+syncPanelToggle();
 </script>
 </body>
 </html>
