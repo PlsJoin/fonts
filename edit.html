@@ -162,6 +162,8 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   .rail{width:56px;padding:6px 0}
   .rail-btn{width:50px;min-height:52px}
   .workspace{overflow:hidden}
+  .canvas-wrap{position:absolute;left:50%;top:50%;margin:0}
+  .side.collapsed{display:flex}
   .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:min(56dvh,540px);max-height:calc(var(--app-h,100dvh)*.72);transform:translateY(105%);transition:transform .25s;box-shadow:0 -14px 34px rgba(0,0,0,.5);border-left:none;border-top:1px solid var(--border2);border-radius:14px 14px 0 0;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
   .side.open{transform:translateY(0)}
   .side-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px;flex-shrink:0}
@@ -672,8 +674,11 @@ canvas.on("path:created", function(e){
 function setTool(tool){
   const rb = document.getElementById("rightbar");
   if(rb){
-    if(currentTool === tool && !rb.classList.contains("collapsed")) rb.classList.add("collapsed");
+    if(window.innerWidth<=900){
+      rb.classList.remove("collapsed");
+    } else if(currentTool === tool && !rb.classList.contains("collapsed")) rb.classList.add("collapsed");
     else rb.classList.remove("collapsed");
+    syncPanelToggle();
   }
   currentTool = tool;
   document.querySelectorAll(".rail-btn[data-tool]").forEach(b=>b.classList.toggle("active", b.dataset.tool===tool));
@@ -689,9 +694,9 @@ function setTool(tool){
 }
 function panelIsOpen(){const rb=document.getElementById("rightbar"); if(!rb) return false; return window.innerWidth<=900 ? rb.classList.contains("open") : !rb.classList.contains("collapsed");}
 function syncPanelToggle(){const btn=document.getElementById("panelToggle"); if(!btn) return; const open=panelIsOpen(); btn.textContent=window.innerWidth<=900?(open?"閉じる":"パネル"):((open?"▶":"◀")+" パネル"); btn.setAttribute("aria-expanded", open?"true":"false");}
-function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900) rb.classList.remove("open"); else rb.classList.add("collapsed"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); syncPanelToggle();}
-function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.toggle("open"); if(!rb.classList.contains("open")&&document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } else rb.classList.toggle("collapsed"); syncPanelToggle();}
-window.addEventListener("resize", syncPanelToggle);
+function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("open"); rb.classList.remove("collapsed"); } else rb.classList.add("collapsed"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); syncPanelToggle();}
+function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("collapsed"); rb.classList.toggle("open"); if(!rb.classList.contains("open")&&document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } else rb.classList.toggle("collapsed"); syncPanelToggle();}
+window.addEventListener("resize", function(){ syncPanelToggle(); applyPan(); });
 function toggleShapePicker(e){
   if(e)e.stopPropagation();
   const picker = document.getElementById("shapePicker");
@@ -791,7 +796,6 @@ function updatePropertiesInner(){
   const area = document.getElementById("properties");
   const obj = getActive();
   area.dataset.built = obj ? (obj.type || "?") : "none";
-  if(obj && window.innerWidth>900){ const rb = document.getElementById("rightbar"); if(rb) rb.classList.add("open"); }
   if(currentTool==="pen"){ area.innerHTML = penPanel(); return; }
   if(!obj){
     area.innerHTML = `<div class="sec-title">追加する</div>
@@ -1489,7 +1493,7 @@ function loadHistory(json){
     canvas.getObjects().forEach(o=>{ if(o.lockMovementX) o.hasControls = false; if(o.fillImageSrc) applyImageFill(o); else if(o.fill && o.fill.colorStops) applyGradient(o, currentGradColors(o)); if(o.strokeImageSrc) applyStrokeImage(o); applyAdjust(o); applyMask(o); });
     normalizeTextStyles();
     applyGridBackground();
-    canvas.renderAll(); isLoadingHistory = false; updateUI();
+    applyZoom(); canvas.renderAll(); isLoadingHistory = false; updateUI();
   });
 }
 function undo(){ if(historyTimer){ clearTimeout(historyTimer); saveHistoryNow(); } if(historyIndex<=0) return; historyIndex--; loadHistory(history[historyIndex]); updateUndoBtns(); }
@@ -1533,7 +1537,7 @@ function applyZoom(){
 }
 function changeZoom(d){ zoom += d; zoom = Math.max(0.02, Math.min(3, zoom)); applyZoom(); }
 let spacePan = false, dragPan = null, panX = 0, panY = 0;
-function applyPan(){ const w = document.getElementById("canvasWrap"); if(w) w.style.transform = "translate(" + panX + "px," + panY + "px)"; }
+function applyPan(){ const w = document.getElementById("canvasWrap"); if(!w) return; w.style.transform = window.innerWidth<=900 ? "translate(calc(-50% + " + panX + "px),calc(-50% + " + panY + "px))" : "translate(" + panX + "px," + panY + "px)"; }
 function setPanCapture(on){
   const w = document.getElementById("canvasWrap"); if(w) w.style.pointerEvents = on ? "none" : "";
   const a = document.getElementById("canvasArea"); if(a) a.style.cursor = on ? "grab" : "";
@@ -1584,9 +1588,14 @@ document.getElementById("canvasArea").addEventListener("wheel", function(e){
 }, { passive: false });
 function fitZoom(){
   const area = document.getElementById("canvasArea"); if(!area) return;
-  const pad = window.innerWidth<=900 ? 20 : 56;
-  zoom = Math.max(0.02, Math.min((area.clientWidth-pad)/canvasWidth, (area.clientHeight-pad)/canvasHeight, 1.5));
-  panX = 0; panY = 0; applyPan(); area.scrollLeft = 0; area.scrollTop = 0;
+  if(window.innerWidth<=900){
+    zoom = Math.max(0.02, Math.min((area.clientWidth-20)/canvasWidth, (area.clientHeight-84)/canvasHeight, 1.5));
+    panX = 0; panY = (area.clientHeight-84)/canvasHeight <= (area.clientWidth-20)/canvasWidth ? 22 : 0;
+  } else {
+    zoom = Math.max(0.02, Math.min((area.clientWidth-56)/canvasWidth, (area.clientHeight-56)/canvasHeight, 1.5));
+    panX = 0; panY = 0;
+  }
+  area.scrollLeft = 0; area.scrollTop = 0;
   applyZoom();
 }
 function setCanvasBg(v){ artboardBg = v; applyGridBackground(); saveProject(); }
@@ -1686,7 +1695,7 @@ contextMenu.querySelectorAll("button").forEach(b=>{
     else if(act==="front"){ canvas.setActiveObject(o); bringFront(); }
     else if(act==="back"){ canvas.setActiveObject(o); sendBack(); }
     else if(act==="lock"){ toggleLock(o); }
-    else if(act==="rename"){ canvas.setActiveObject(o); updateUI(); startRename(o); document.getElementById("rightbar").classList.add("open"); }
+    else if(act==="rename"){ canvas.setActiveObject(o); updateUI(); startRename(o); { const rb=document.getElementById("rightbar"); rb.classList.remove("collapsed"); if(window.innerWidth<=900) rb.classList.add("open"); syncPanelToggle(); } }
   });
 });
 /* ========= キーボード ========= */
@@ -2092,7 +2101,7 @@ function saveProject(){
         canvas.renderAll();
       }catch(e){}
       isLoadingHistory = false;
-      history = []; historyIndex = -1; saveHistory(); updateUI();
+      history = []; historyIndex = -1; saveHistory(); updateUI(); fitZoom();
     });
   } else { applyGridBackground(); saveHistory(); updateUI(); }
   }catch(e){ isLoadingHistory = false; }
