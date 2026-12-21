@@ -161,17 +161,33 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   .topbar .seg{width:150px}
   .rail{width:56px;padding:6px 0}
   .rail-btn{width:50px;min-height:52px}
-  .workspace{overflow:hidden}
+  .workspace{overflow:hidden;touch-action:none}
+  .canvas-wrap,.canvas-wrap canvas{touch-action:none}
   .canvas-wrap{position:absolute;left:50%;top:50%;margin:0}
   .side.collapsed{display:flex}
-  .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:min(56dvh,540px);max-height:calc(var(--app-h,100dvh)*.72);transform:translateY(105%);transition:transform .25s;box-shadow:0 -14px 34px rgba(0,0,0,.5);border-left:none;border-top:1px solid var(--border2);border-radius:14px 14px 0 0;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:min(64dvh,600px);max-height:calc(var(--app-h,100dvh)*.88);transform:translateY(105%);transition:transform .25s,height .25s;box-shadow:0 -14px 34px rgba(0,0,0,.5);border-left:none;border-top:1px solid var(--border2);border-radius:14px 14px 0 0;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+  .side.tall{height:calc(var(--app-h,100dvh)*.86)}
+  .side.dragging{transition:none}
   .side.open{transform:translateY(0)}
-  .side-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px;flex-shrink:0}
+  .side-head{display:flex;align-items:center;gap:10px;padding:18px 14px 8px;flex-shrink:0;position:relative;touch-action:none;cursor:grab}
+  .side-head::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:44px;height:4px;border-radius:2px;background:var(--border2)}
+  .side-head .sh-hint{flex:1;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
   .side-head .sh-title{font-size:13px;font-weight:700}
-  .side-head .sh-close{min-height:40px;padding:0 16px;background:var(--panel3);border:1px solid var(--border2);border-radius:8px;font-size:13px}
-  .layers-sec{max-height:36%}
+  .side-head .sh-close{min-height:44px;padding:0 18px;background:var(--panel3);border:1px solid var(--border2);border-radius:8px;font-size:13px;flex-shrink:0}
+  .side-scroll{display:flex;flex-direction:column}
+  #properties{order:-1}
+  .layers-sec{max-height:30%}
+  .layer-item{min-height:44px}
+  .font-list{max-height:min(300px,38dvh)}
+  .font-row{padding:12px}
+  .fav-btn{padding:10px 8px;font-size:17px}
+  input[type=range]{height:36px;-webkit-appearance:none;appearance:none;background:transparent}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border2)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--accent);border:2px solid #fff}
+  input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border2)}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:2px solid #fff}
   .sec{padding:12px 14px 14px}
-  .row{gap:6px;flex-wrap:wrap}
+  .row{gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .row>*{min-width:0}
   .label{width:54px;font-size:12.5px}
   input[type=text],input[type=number],select,textarea{height:42px;font-size:16px}
@@ -179,13 +195,15 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   input[type=color]{width:46px;height:42px}
   .num{width:56px;height:42px;font-size:16px}
   .btn{height:42px;font-size:13px;padding:0 12px}
-  .seg button{height:40px;font-size:13px}
+  .seg button{height:44px;font-size:13px}
+  .btn-grid{gap:8px}
   .font-search{font-size:16px;padding:11px 10px}
-  .lbtn{width:36px;height:36px;font-size:14px}
+  .lbtn{width:40px;height:40px;font-size:14px}
   .layer-item{padding:7px 6px}
   .panel-toggle{top:10px;right:10px;min-height:48px;padding:0 16px;font-size:14px;z-index:70}
+  .panel-toggle.sheet-open{display:none}
   .zoom-pill{left:10px;top:10px;bottom:auto}
-  .zoom-pill button{height:36px;min-width:36px;font-size:13px}
+  .zoom-pill button{height:40px;min-width:40px;font-size:13px;padding:0 10px}
   #installCard{right:10px;left:10px;width:auto;max-width:none;bottom:10px}
   .modal-bg{padding:12px;align-items:flex-end}
   .modal{max-height:calc(var(--app-h,100dvh)*.92);overflow-y:auto}
@@ -247,7 +265,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 
   <!-- 右サイドバー -->
   <aside class="side" id="rightbar">
-    <div class="side-head"><span class="sh-title">パネル</span><button class="sh-close" onclick="closePanel()">閉じる</button></div>
+    <div class="side-head"><span class="sh-title">パネル</span><span class="sh-hint">上下ドラッグで大きさ変更</span><button class="sh-close" onclick="closePanel()">閉じる</button></div>
     <div class="side-scroll">
       <div class="sec">
         <div class="sec-title">キャンバス</div>
@@ -693,10 +711,36 @@ function setTool(tool){
   updateProperties();
 }
 function panelIsOpen(){const rb=document.getElementById("rightbar"); if(!rb) return false; return window.innerWidth<=900 ? rb.classList.contains("open") : !rb.classList.contains("collapsed");}
-function syncPanelToggle(){const btn=document.getElementById("panelToggle"); if(!btn) return; const open=panelIsOpen(); btn.textContent=window.innerWidth<=900?(open?"閉じる":"パネル"):((open?"▶":"◀")+" パネル"); btn.setAttribute("aria-expanded", open?"true":"false");}
-function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("open"); rb.classList.remove("collapsed"); } else rb.classList.add("collapsed"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); syncPanelToggle();}
-function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("collapsed"); rb.classList.toggle("open"); if(!rb.classList.contains("open")&&document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } else rb.classList.toggle("collapsed"); syncPanelToggle();}
+function syncPanelToggle(){const btn=document.getElementById("panelToggle"); if(!btn) return; const open=panelIsOpen(); btn.textContent=window.innerWidth<=900?(open?"閉じる":"パネル"):((open?"▶":"◀")+" パネル"); btn.setAttribute("aria-expanded", open?"true":"false"); btn.classList.toggle("sheet-open", window.innerWidth<=900 && open);}
+function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("open"); rb.classList.remove("collapsed"); rb.classList.remove("tall"); } else rb.classList.add("collapsed"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); syncPanelToggle();}
+function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("collapsed"); rb.classList.toggle("open"); if(!rb.classList.contains("open")){ rb.classList.remove("tall"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } } else rb.classList.toggle("collapsed"); syncPanelToggle();}
 window.addEventListener("resize", function(){ syncPanelToggle(); applyPan(); });
+(function(){
+  const head = document.querySelector(".side-head"), rb = document.getElementById("rightbar");
+  if(!head || !rb) return;
+  let drag = null;
+  head.addEventListener("pointerdown", function(e){
+    if(window.innerWidth>900 || e.target.closest(".sh-close")) return;
+    drag = { y:e.clientY, dy:0 };
+    rb.classList.add("dragging");
+    try{ head.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  head.addEventListener("pointermove", function(e){
+    if(!drag) return;
+    drag.dy = e.clientY - drag.y;
+    rb.style.transform = drag.dy > 0 ? "translateY(" + drag.dy + "px)" : "";
+    if(drag.dy < -50) rb.classList.add("tall");
+  });
+  function endSheetDrag(){
+    if(!drag) return;
+    const dy = drag.dy; drag = null;
+    rb.classList.remove("dragging"); rb.style.transform = "";
+    if(dy > 70){ if(rb.classList.contains("tall")) rb.classList.remove("tall"); else closePanel(); }
+    else if(dy < -50) rb.classList.add("tall");
+  }
+  head.addEventListener("pointerup", endSheetDrag);
+  head.addEventListener("pointercancel", endSheetDrag);
+})();
 function toggleShapePicker(e){
   if(e)e.stopPropagation();
   const picker = document.getElementById("shapePicker");
@@ -1586,6 +1630,136 @@ document.getElementById("canvasArea").addEventListener("wheel", function(e){
   panY -= (after.top + py * after.height) - e.clientY;
   applyPan();
 }, { passive: false });
+
+let touchGesture = null, pinchState = null, pinchPending = null, pinchRaf = 0, transformSnapshot = null;
+function snapshotTransforms(){
+  transformSnapshot = canvas.getObjects().map(function(o){
+    return { o:o, left:o.left, top:o.top, scaleX:o.scaleX, scaleY:o.scaleY, angle:o.angle, flipX:o.flipX, flipY:o.flipY, skewX:o.skewX, skewY:o.skewY };
+  });
+}
+function cancelFabricGesture(){
+  if(transformSnapshot){
+    transformSnapshot.forEach(function(s){
+      if(canvas.getObjects().indexOf(s.o) >= 0){
+        s.o.set({ left:s.left, top:s.top, scaleX:s.scaleX, scaleY:s.scaleY, angle:s.angle, flipX:s.flipX, flipY:s.flipY, skewX:s.skewX, skewY:s.skewY });
+        s.o.setCoords();
+      }
+    });
+  }
+  canvas._currentTransform = null;
+  canvas._groupSelector = null;
+  canvas.mainTouchId = null;
+  try{
+    document.removeEventListener("touchend", canvas._onTouchEnd);
+    document.removeEventListener("touchmove", canvas._onMouseMove);
+  }catch(err){}
+  canvas._isCurrentlyDrawing = false;
+  if(canvas.freeDrawingBrush) canvas.freeDrawingBrush._points = [];
+  if(canvas.contextTop) canvas.clearContext(canvas.contextTop);
+  erasing = false;
+  dragPan = null;
+  const active = canvas.getActiveObject();
+  if(active && active.isEditing && active.exitEditing) active.exitEditing();
+  canvas.requestRenderAll();
+}
+function pinchCenterDist(touches){
+  const a = touches[0], b = touches[1];
+  return {
+    cx:(a.clientX + b.clientX) / 2, cy:(a.clientY + b.clientY) / 2,
+    dist:Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+  };
+}
+function startPinch(e){
+  cancelFabricGesture();
+  const c = pinchCenterDist(e.touches);
+  const wrap = document.getElementById("canvasWrap");
+  const rect = wrap.getBoundingClientRect();
+  pinchState = {
+    dist0:c.dist, zoom0:zoom,
+    fx:rect.width ? (c.cx - rect.left) / rect.width : .5,
+    fy:rect.height ? (c.cy - rect.top) / rect.height : .5
+  };
+  touchGesture = { mode:"pinch" };
+}
+function applyPinchMove(){
+  pinchRaf = 0;
+  if(!pinchState || !pinchPending) return;
+  const c = pinchPending; pinchPending = null;
+  zoom = Math.max(0.02, Math.min(3, pinchState.zoom0 * c.dist / pinchState.dist0));
+  applyZoom();
+  const wrap = document.getElementById("canvasWrap");
+  const rect = wrap.getBoundingClientRect();
+  panX += c.cx - (rect.left + pinchState.fx * rect.width);
+  panY += c.cy - (rect.top + pinchState.fy * rect.height);
+  applyPan();
+}
+function updatePinch(e){
+  pinchPending = pinchCenterDist(e.touches);
+  if(!pinchRaf) pinchRaf = requestAnimationFrame(applyPinchMove);
+}
+panArea.addEventListener("touchstart", function(e){
+  if(e.target.closest && e.target.closest(".zoom-pill,.panel-toggle,#installCard")) return;
+  if(e.touches.length >= 2){
+    e.preventDefault(); e.stopPropagation();
+    if(!touchGesture || touchGesture.mode !== "pinch") startPinch(e);
+    return;
+  }
+  snapshotTransforms();
+  if(currentTool === "select" && !spacePan && e.target.closest && e.target.closest("#canvasWrap")){
+    let target = null;
+    try{ target = canvas.findTarget(e) || null; }catch(err){ target = null; }
+    const active = canvas.getActiveObject();
+    if(!target || target.lockMovementX || (active && active.lockMovementX && target === active)){
+      const t = e.touches[0];
+      touchGesture = { mode:"pan", x:t.clientX, y:t.clientY, px:panX, py:panY, moved:false, target:target };
+      e.preventDefault(); e.stopPropagation();
+      return;
+    }
+  }
+  touchGesture = { mode:"single" };
+}, { capture:true, passive:false });
+panArea.addEventListener("touchmove", function(e){
+  if(e.touches.length >= 2){
+    e.preventDefault(); e.stopPropagation();
+    if(!touchGesture || touchGesture.mode !== "pinch") startPinch(e); else updatePinch(e);
+    return;
+  }
+  if(!touchGesture) return;
+  if(touchGesture.mode === "pinch" || touchGesture.mode === "blocked"){
+    e.preventDefault(); e.stopPropagation(); return;
+  }
+  if(touchGesture.mode === "pan"){
+    e.preventDefault(); e.stopPropagation();
+    const t = e.touches[0], dx = t.clientX - touchGesture.x, dy = t.clientY - touchGesture.y;
+    if(Math.hypot(dx, dy) > 4) touchGesture.moved = true;
+    if(touchGesture.moved){ panX = touchGesture.px + dx; panY = touchGesture.py + dy; applyPan(); }
+  }
+}, { capture:true, passive:false });
+function endTouchGesture(e){
+  if(!touchGesture) return;
+  if(touchGesture.mode === "pinch" || touchGesture.mode === "blocked"){
+    e.preventDefault(); e.stopPropagation();
+    pinchState = null; pinchPending = null;
+    touchGesture = e.touches.length ? { mode:"blocked" } : null;
+    return;
+  }
+  if(touchGesture.mode === "pan"){
+    e.preventDefault(); e.stopPropagation();
+    if(!touchGesture.moved){
+      if(touchGesture.target) canvas.setActiveObject(touchGesture.target);
+      else canvas.discardActiveObject();
+      canvas.requestRenderAll(); updateUI();
+    }
+    touchGesture = null;
+    return;
+  }
+  touchGesture = null;
+}
+panArea.addEventListener("touchend", endTouchGesture, { capture:true, passive:false });
+panArea.addEventListener("touchcancel", endTouchGesture, { capture:true, passive:false });
+["gesturestart","gesturechange","gestureend"].forEach(function(type){
+  panArea.addEventListener(type, function(e){ e.preventDefault(); }, { passive:false });
+});
 function fitZoom(){
   const area = document.getElementById("canvasArea"); if(!area) return;
   if(window.innerWidth<=900){
