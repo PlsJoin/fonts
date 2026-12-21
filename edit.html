@@ -157,7 +157,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 textarea[data-fabric-hiddentextarea]{font-size:16px!important}
 .side-head{display:none}
 @media (max-width:900px){
+  html,body{overscroll-behavior:none}
   body{position:fixed;inset:0;width:100%;height:var(--base-h,100dvh)}
+  textarea[data-fabric-hiddentextarea]{position:fixed!important;left:64px!important;top:54px!important;width:16px!important;height:16px!important;padding:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;transform:none!important}
   .topbar{gap:8px;padding:0 10px}
   .topbar .tb-brand{font-size:12.5px}
   .topbar .seg{width:140px}
@@ -730,8 +732,38 @@ function setTool(tool){
 }
 function panelIsOpen(){const rb=document.getElementById("rightbar"); if(!rb) return false; return window.innerWidth<=900 ? rb.classList.contains("open") : !rb.classList.contains("collapsed");}
 function syncPanelToggle(){const btn=document.getElementById("panelToggle"); if(!btn) return; const open=panelIsOpen(); btn.textContent=window.innerWidth<=900?(open?"閉じる":"パネル"):((open?"▶":"◀")+" パネル"); btn.setAttribute("aria-expanded", open?"true":"false"); btn.classList.toggle("sheet-open", window.innerWidth<=900 && open);}
-function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("open"); rb.classList.remove("collapsed"); rb.classList.remove("tall"); } else rb.classList.add("collapsed"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); syncPanelToggle(); animatePanShift();}
-function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("collapsed"); rb.classList.toggle("open"); if(!rb.classList.contains("open")){ rb.classList.remove("tall"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } } else rb.classList.toggle("collapsed"); syncPanelToggle(); animatePanShift();}
+function blurPanelFocus(){const ae=document.activeElement; if(ae&&ae.blur&&!(ae.hasAttribute&&ae.hasAttribute("data-fabric-hiddentextarea"))) ae.blur();}
+function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("open"); rb.classList.remove("collapsed"); rb.classList.remove("tall"); } else rb.classList.add("collapsed"); blurPanelFocus(); syncPanelToggle(); animatePanShift();}
+let textEditView = null;
+function beginTextEditView(){ if(window.innerWidth>900 || textEditView) return; textEditView = { panX:panX, panY:panY }; }
+function restoreTextEditBaseline(){ if(textEditView){ panX = textEditView.panX; panY = textEditView.panY; } }
+function closePanelForTextEdit(){
+  if(window.innerWidth>900){ closePanel(); return; }
+  beginTextEditView();
+  const rb=document.getElementById("rightbar");
+  if(rb.classList.contains("open")) panY += sheetShiftY();
+  rb.classList.remove("open"); rb.classList.remove("collapsed"); rb.classList.remove("tall");
+  syncPanelToggle(); applyPan();
+}
+function ensureEditingTextVisible(obj){
+  if(window.innerWidth>900 || !obj || !obj.isEditing || pinchState) return;
+  const el = canvas.upperCanvasEl; if(!el) return;
+  const rect = el.getBoundingClientRect(); if(!rect.width || !rect.height) return;
+  const b = obj.getBoundingRect(false, true);
+  const sx = rect.width / canvas.getWidth(), sy = rect.height / canvas.getHeight();
+  const left = rect.left + b.left*sx, right = left + b.width*sx;
+  const top = rect.top + b.top*sy, bottom = top + b.height*sy;
+  const vv = window.visualViewport;
+  const visL = 64, visR = window.innerWidth - 8;
+  const visT = 54, visB = (vv ? vv.offsetTop + vv.height : window.innerHeight) - 12;
+  let dx = 0, dy = 0;
+  if(b.width*sx <= visR - visL){ if(left < visL) dx = visL - left; else if(right > visR) dx = visR - right; }
+  else dx = visR - right;
+  if(b.height*sy <= visB - visT){ if(top < visT) dy = visT - top; else if(bottom > visB) dy = visB - bottom; }
+  else dy = visT - top;
+  if(dx || dy){ panX += dx; panY += dy; applyPan(); }
+}
+function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ if(textEditView && !rb.classList.contains("open")) restoreTextEditBaseline(); rb.classList.remove("collapsed"); rb.classList.toggle("open"); if(!rb.classList.contains("open")){ rb.classList.remove("tall"); blurPanelFocus(); } } else rb.classList.toggle("collapsed"); syncPanelToggle(); animatePanShift();}
 window.addEventListener("resize", function(){ syncPanelToggle(); applyPan(); });
 (function(){
   const head = document.querySelector(".side-head"), rb = document.getElementById("rightbar");
@@ -807,7 +839,7 @@ canvas.on("mouse:move", function(opt){ if(erasing && currentTool === "pen" && pe
 canvas.on("mouse:up", function(){ if(erasing && activeDrawingLayer){ saveHistory(); updateLayers(); } erasing = false; });
 /* ========= 追加 ========= */
 function finishAdd(obj){obj.customType = obj.customType || obj.type;canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveHistory();updateUI()}
-function quickAddText(){const rb=document.getElementById("rightbar"); rb.classList.remove("collapsed"); if(window.innerWidth<=900) rb.classList.add("open"); syncPanelToggle(); animatePanShift(); addText(canvasWidth/2, canvasHeight/2); currentTool="select"; document.querySelectorAll(".rail-btn[data-tool]").forEach(b=>b.classList.toggle("active", b.dataset.tool==="select")); canvas.isDrawingMode=false; updateProperties();}
+function quickAddText(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900 && textEditView && !rb.classList.contains("open")) restoreTextEditBaseline(); rb.classList.remove("collapsed"); if(window.innerWidth<=900) rb.classList.add("open"); syncPanelToggle(); animatePanShift(); addText(canvasWidth/2, canvasHeight/2); currentTool="select"; document.querySelectorAll(".rail-btn[data-tool]").forEach(b=>b.classList.toggle("active", b.dataset.tool==="select")); canvas.isDrawingMode=false; updateProperties();}
 function addText(x,y){
   const t = new fabric.IText("テキスト", { left:x, top:y, originX:"center", originY:"center", fontFamily:"Noto Sans JP", fontSize:64, fontWeight:800, fill:"#111111" });
   t.customType = "text"; finishAdd(t);
@@ -1866,7 +1898,7 @@ function handleTextDoubleTap(e){
   if(lastTextTap && lastTextTap.obj===hit && now-lastTextTap.time<400 && Math.hypot(t.clientX-lastTextTap.x, t.clientY-lastTextTap.y)<32){
     lastTextTap = null;
     canvas.setActiveObject(hit);
-    closePanel();
+    closePanelForTextEdit();
     setTimeout(function(){ if(!hit.isEditing && hit.enterEditing){ hit.enterEditing(); hit.selectAll(); canvas.requestRenderAll(); } }, 60);
   } else {
     lastTextTap = { obj:hit, time:now, x:t.clientX, y:t.clientY };
@@ -2446,8 +2478,9 @@ window.addEventListener("pointerup", function(e){
   if(e.target && e.target.closest && e.target.closest("#canvasArea")){ setTimeout(updateUI, 30); setTimeout(updateUI, 200); }
 });
 document.getElementById("canvasArea").addEventListener("pointerdown", function(){ setTimeout(updateUI, 300); });
-canvas.on("text:changed", function(){ updateLayers(); });
-canvas.on("text:editing:entered", function(){ if(window.innerWidth<=900) closePanel(); });
+canvas.on("text:changed", function(e){ updateLayers(); if(e && e.target) ensureEditingTextVisible(e.target); });
+canvas.on("text:editing:entered", function(e){ if(window.innerWidth<=900){ closePanelForTextEdit(); if(e && e.target) ensureEditingTextVisible(e.target); } });
+canvas.on("text:editing:exited", function(){ if(window.innerWidth<=900 && textEditView){ restoreTextEditBaseline(); textEditView = null; applyPan(); } });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 let baseViewportW = window.innerWidth;
 function scrollFocusedIntoSheet(){
@@ -2471,7 +2504,11 @@ function syncViewport(){
   document.documentElement.style.setProperty("--base-h", baseViewportH + "px");
   document.documentElement.style.setProperty("--kb", kb + "px");
   document.body.classList.toggle("kb-open", kb > 0);
-  if(kb > 0) scrollFocusedIntoSheet();
+  const active = canvas.getActiveObject();
+  if(window.innerWidth<=900 && active && active.isEditing){
+    if(window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    if(kb > 0) ensureEditingTextVisible(active);
+  } else if(kb > 0) scrollFocusedIntoSheet();
 }
 syncViewport();
 if(window.visualViewport){ window.visualViewport.addEventListener("resize", syncViewport); window.visualViewport.addEventListener("scroll", syncViewport); }
