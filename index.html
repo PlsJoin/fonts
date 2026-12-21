@@ -69,9 +69,11 @@
   .install-steps{display:none;background:#131315;border:1px solid #33333a;border-radius:4px;padding:14px 16px;font-size:12.5px;line-height:1.9;color:#ececf1;margin-bottom:8px}
   .install-steps.open{display:block}
   @media (max-width:900px){
-    header{padding:12px 14px}
+    header{padding:12px 14px;flex-wrap:nowrap}
+    .brand{font-size:16px;white-space:nowrap}
+    header .btn{flex:none;white-space:nowrap}
     main{padding:14px}
-    .btn{height:44px;font-size:13px;padding:0 14px}
+    .btn{height:44px;font-size:13px;padding:0 14px;white-space:nowrap}
     .chip{height:40px}
     .size-inputs input{height:44px;font-size:16px}
     .tpl-head input{height:44px;font-size:16px;min-width:140px}
@@ -80,9 +82,17 @@
     .install-hero{padding:14px}
     .install-hero .ih-btn{margin-left:0;width:100%;min-height:48px}
     .tpl-modal{padding:14px}
-    .grid{grid-template-columns:repeat(2,1fr);gap:10px}
-    .card{padding:10px}
-    .actions .btn{flex:1}
+    .tpl-open{min-height:56px;padding:14px 16px;line-height:1.5}
+    .tpl-open span{display:block;margin:2px 0 0}
+    #grid{grid-template-columns:1fr;gap:12px}
+    #tplGrid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .card{padding:12px;gap:10px}
+    #grid .thumb{aspect-ratio:16/10}
+    .name{font-size:16px}
+    .meta{font-size:12px;white-space:nowrap}
+    #grid .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #grid .actions .btn{height:48px;font-size:14px;padding:0 8px}
+    #tplGrid .actions .btn{flex:1;height:48px}
   }
 </style>
 </head>
