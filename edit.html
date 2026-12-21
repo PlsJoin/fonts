@@ -11,10 +11,10 @@
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@400;700&family=Kaisei+HarunoUmi:wght@400;700&family=Kaisei+Tokumin:wght@400;700;800&family=Klee+One:wght@400;600&family=Kosugi&family=Kosugi+Maru&family=M+PLUS+1p:wght@400;500;700;800;900&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@400;500;700;900&family=New+Tegomin&family=Nikukyu&family=Potta+One&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Sawarabi+Gothic&family=Sawarabi+Mincho&family=Shippori+Mincho:wght@400;500;700;800&family=Stick&family=Train+One&family=Yusei+Magic&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Antique&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Hina+Mincho&family=Kiwi+Maru:wght@400;500&family=M+PLUS+2:wght@400;700;900&family=Kaisei+Opti:wght@400;700&family=Yomogi&family=Murecho:wght@400;700&family=Shippori+Antique&display=swap" rel="stylesheet">
 <script src="fabric.min.js"></script>
 <style>
-:root{--bg:#0a0a0b;--panel:#131315;--panel2:#1b1b1e;--panel3:#232327;--border:#26262c;--border2:#33333a;--text:#ececf1;--muted:#9c9ca6;--accent:#0d99ff;--accent-d:#0b85dd;--danger:#ff5c5c}
+:root{--kb:0px;--vv-h:100dvh;--bg:#0a0a0b;--panel:#131315;--panel2:#1b1b1e;--panel3:#232327;--border:#26262c;--border2:#33333a;--text:#ececf1;--muted:#9c9ca6;--accent:#0d99ff;--accent-d:#0b85dd;--danger:#ff5c5c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--app-h,100dvh)}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh}
 button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:none}
 input,select,textarea{font-family:inherit;color:var(--text)}
 .app{display:flex;flex:1;min-height:0}
@@ -154,19 +154,34 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .px-palette{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .px-swatch{width:22px;height:22px;border:1px solid var(--border2);padding:0}
 .px-swatch.on{outline:2px solid var(--accent);outline-offset:1px}
+textarea[data-fabric-hiddentextarea]{font-size:16px!important}
 .side-head{display:none}
 @media (max-width:900px){
+  body{position:fixed;inset:0;width:100%;height:var(--base-h,100dvh)}
   .topbar{gap:8px;padding:0 10px}
+  .topbar .tb-brand{font-size:12.5px}
+  .topbar .seg{width:140px}
+  .topbar .seg button{height:34px}
+  .rail{width:56px;padding:4px 0}
+  .rail-brand{width:32px;height:32px;font-size:16px;margin-bottom:4px}
+  .rail-btn{min-height:46px;padding:3px 0}
+  .rail-btn .ic{font-size:15px}
+  .rail-sep{margin:4px 0}
+  .workspace,.rail{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .side-scroll,.layer-list{overscroll-behavior:contain}
+  .save-toast{bottom:auto;top:64px}
+  #installCardClose{min-width:44px;min-height:44px}
   .topbar .tb-label{display:none}
   .topbar .seg{width:150px}
-  .rail{width:56px;padding:6px 0}
-  .rail-btn{width:50px;min-height:52px}
+  .rail-btn{width:50px}
   .workspace{overflow:hidden;touch-action:none}
   .canvas-wrap,.canvas-wrap canvas{touch-action:none}
   .canvas-wrap{position:absolute;left:50%;top:50%;margin:0;will-change:transform}
   .side.collapsed{display:flex}
-  .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:min(64dvh,600px);max-height:calc(var(--app-h,100dvh)*.88);transform:translateY(105%);transition:transform .25s,height .25s;box-shadow:0 -14px 34px rgba(0,0,0,.5);border-left:none;border-top:1px solid var(--border2);border-radius:14px 14px 0 0;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
-  .side.tall{height:calc(var(--app-h,100dvh)*.86)}
+  .side{position:fixed;left:0;right:0;bottom:var(--kb,0px);top:auto;width:auto;height:min(64dvh,600px);max-height:calc(var(--vv-h,100dvh)*.88);transform:translateY(105%);transition:transform .25s,height .25s;box-shadow:0 -14px 34px rgba(0,0,0,.5);border-left:none;border-top:1px solid var(--border2);border-radius:14px 14px 0 0;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+  .side.tall{height:calc(var(--vv-h,100dvh)*.86)}
+  body.kb-open .side{height:min(64dvh,calc(var(--vv-h,100dvh) - 54px))}
+  body.kb-open .side.tall{height:calc(var(--vv-h,100dvh) - 54px)}
   .side.dragging{transition:none}
   .side.open{transform:translateY(0)}
   .side-head{display:flex;align-items:center;gap:10px;padding:18px 14px 8px;flex-shrink:0;position:relative;touch-action:none;cursor:grab}
@@ -199,6 +214,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   .btn-grid{gap:8px}
   .font-search{font-size:16px;padding:11px 10px}
   .lbtn{width:40px;height:40px;font-size:14px}
+  .layer-item .lname-input{height:42px;font-size:16px}
+  .context-menu{max-width:calc(100vw - 16px)}
+  #installCard{bottom:calc(10px + var(--kb,0px))}
   .layer-item{padding:7px 6px}
   .panel-toggle{top:10px;right:10px;min-height:48px;padding:0 16px;font-size:14px;z-index:70}
   .panel-toggle.sheet-open{display:none}
@@ -206,7 +224,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   .zoom-pill button{height:40px;min-width:40px;font-size:13px;padding:0 10px}
   #installCard{right:10px;left:10px;width:auto;max-width:none;bottom:10px}
   .modal-bg{padding:12px;align-items:flex-end}
-  .modal{max-height:calc(var(--app-h,100dvh)*.92);overflow-y:auto}
+  .modal{max-height:calc(var(--vv-h,100dvh)*.92);overflow-y:auto}
   .shape-picker{grid-template-columns:repeat(3,72px)}
   .shape-picker button{height:58px}
 }
@@ -376,8 +394,8 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 <input type="file" id="strokeImageInput" accept="image/*" style="display:none">
 <input type="file" id="fontFileInput" accept=".otf,.ttf,.woff,.woff2" multiple style="display:none" onchange="addFontFiles(this.files);this.value=''">
 <script>
-const canvas = new fabric.Canvas("canvas", { preserveObjectStacking: true, backgroundColor: "#ffffff", selectionColor: "rgba(13,153,255,0.12)", selectionBorderColor: "#0d99ff", selectionLineWidth: 1 });
-fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#0d99ff", cornerSize: 9, cornerStyle: "rect", borderColor: "#0d99ff", borderScaleFactor: 1.4, padding: 0 });
+const canvas = new fabric.Canvas("canvas", { preserveObjectStacking: true, backgroundColor: "#ffffff", selectionColor: "rgba(13,153,255,0.12)", selectionBorderColor: "#0d99ff", selectionLineWidth: 1, targetFindTolerance: 10 });
+fabric.Object.prototype.set({ transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#0d99ff", cornerSize: 9, touchCornerSize: 28, cornerStyle: "rect", borderColor: "#0d99ff", borderScaleFactor: 1.4, padding: 0 });
 fabric.Object.prototype.customType = "";
 const JSON_PROPS = ["customType","customName","imgTintColor","imgTintMode","imgTintAlpha","fillImageSrc","fillImageMode","fillImageScale","strokeImageSrc","fillGradOn","fillGradColors","fillGradStrength","fillGradMode","fillBaseColor","strokeBaseColor","globalCompositeOperation","adjBrightness","adjContrast","adjSaturation","adjHue","maskShape","maskInset","pixelIcon","pixelOrigSrc"];
 let canvasWidth = 1200, canvasHeight = 800;
@@ -503,7 +521,7 @@ function fontPickerHTML(cur){
 function toggleFontPicker(){
   fontPickerOpen = !fontPickerOpen;
   updateProperties();
-  if (fontPickerOpen) setTimeout(() => { if (fontQuery) filterFonts(fontQuery); const i = document.getElementById("fontSearch"); if (i) i.focus(); }, 30);
+  if (fontPickerOpen) setTimeout(() => { if (fontQuery) filterFonts(fontQuery); const i = document.getElementById("fontSearch"); if (i && window.innerWidth>900) i.focus(); }, 30);
 }
 function filterFonts(q){
   fontQuery = q;
@@ -712,8 +730,8 @@ function setTool(tool){
 }
 function panelIsOpen(){const rb=document.getElementById("rightbar"); if(!rb) return false; return window.innerWidth<=900 ? rb.classList.contains("open") : !rb.classList.contains("collapsed");}
 function syncPanelToggle(){const btn=document.getElementById("panelToggle"); if(!btn) return; const open=panelIsOpen(); btn.textContent=window.innerWidth<=900?(open?"閉じる":"パネル"):((open?"▶":"◀")+" パネル"); btn.setAttribute("aria-expanded", open?"true":"false"); btn.classList.toggle("sheet-open", window.innerWidth<=900 && open);}
-function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("open"); rb.classList.remove("collapsed"); rb.classList.remove("tall"); } else rb.classList.add("collapsed"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); syncPanelToggle();}
-function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("collapsed"); rb.classList.toggle("open"); if(!rb.classList.contains("open")){ rb.classList.remove("tall"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } } else rb.classList.toggle("collapsed"); syncPanelToggle();}
+function closePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("open"); rb.classList.remove("collapsed"); rb.classList.remove("tall"); } else rb.classList.add("collapsed"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); syncPanelToggle(); animatePanShift();}
+function togglePanel(){const rb=document.getElementById("rightbar"); if(window.innerWidth<=900){ rb.classList.remove("collapsed"); rb.classList.toggle("open"); if(!rb.classList.contains("open")){ rb.classList.remove("tall"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); } } else rb.classList.toggle("collapsed"); syncPanelToggle(); animatePanShift();}
 window.addEventListener("resize", function(){ syncPanelToggle(); applyPan(); });
 (function(){
   const head = document.querySelector(".side-head"), rb = document.getElementById("rightbar");
@@ -747,7 +765,7 @@ function toggleShapePicker(e){
   if(picker.style.display==="grid"){hideShapePicker();return}
   const btn = document.getElementById("shapeToolBtn"), r = btn.getBoundingClientRect();
   picker.style.display = "grid";
-  picker.style.left = (r.right + 10) + "px";
+  picker.style.left = Math.max(8, Math.min(r.right + 10, window.innerWidth - 240)) + "px";
   picker.style.top = Math.max(8, r.top - 4) + "px";
 }
 function hideShapePicker(){document.getElementById("shapePicker").style.display = "none"}
@@ -789,7 +807,7 @@ canvas.on("mouse:move", function(opt){ if(erasing && currentTool === "pen" && pe
 canvas.on("mouse:up", function(){ if(erasing && activeDrawingLayer){ saveHistory(); updateLayers(); } erasing = false; });
 /* ========= 追加 ========= */
 function finishAdd(obj){obj.customType = obj.customType || obj.type;canvas.add(obj);canvas.setActiveObject(obj);canvas.renderAll();saveHistory();updateUI()}
-function quickAddText(){const rb=document.getElementById("rightbar"); rb.classList.remove("collapsed"); if(window.innerWidth<=900) rb.classList.add("open"); syncPanelToggle(); addText(canvasWidth/2, canvasHeight/2); currentTool="select"; document.querySelectorAll(".rail-btn[data-tool]").forEach(b=>b.classList.toggle("active", b.dataset.tool==="select")); canvas.isDrawingMode=false; updateProperties();}
+function quickAddText(){const rb=document.getElementById("rightbar"); rb.classList.remove("collapsed"); if(window.innerWidth<=900) rb.classList.add("open"); syncPanelToggle(); animatePanShift(); addText(canvasWidth/2, canvasHeight/2); currentTool="select"; document.querySelectorAll(".rail-btn[data-tool]").forEach(b=>b.classList.toggle("active", b.dataset.tool==="select")); canvas.isDrawingMode=false; updateProperties();}
 function addText(x,y){
   const t = new fabric.IText("テキスト", { left:x, top:y, originX:"center", originY:"center", fontFamily:"Noto Sans JP", fontSize:64, fontWeight:800, fill:"#111111" });
   t.customType = "text"; finishAdd(t);
@@ -817,8 +835,10 @@ function loadImageFile(file, cx, cy){
         fimg.customType = "image"; finishAdd(fimg);
       });
     };
+    img.onerror = function(){ showToast("この画像は読み込めませんでした（形式を確認してください）"); };
     img.src = reader.result;
   };
+  reader.onerror = function(){ showToast("画像を読み込めませんでした"); };
   reader.readAsDataURL(file);
 }
 document.getElementById("fileInput").addEventListener("change", function(){ loadImageFile(this.files[0]); this.value=""; });
@@ -829,7 +849,11 @@ function isTextObj(o){return o && (o.type==="i-text" || o.type==="text" || o.typ
 function isShapeObj(o){return o && !isTextObj(o) && o.type!=="image" && o.type!=="path" && o.type!=="group" && o.type!=="activeSelection"}
 function fillValue(o){if(!o) return "#000000"; if(typeof o.fill==="string") return o.fill; if(o.fill && o.fill.colorStops && o.fill.colorStops[0]) return o.fill.colorStops[0].color; return "#000000"}
 function updateUI(){ updateProperties(); updateLayers(); updateUndoBtns(); }
+let pendingPropertiesUpdate = false;
 function updateProperties(){
+  const ae = document.activeElement;
+  if(ae && ae.closest && ae.closest("#properties") && (ae.tagName==="TEXTAREA" || (ae.tagName==="INPUT" && ae.type!=="range" && ae.type!=="color") || ae.tagName==="SELECT")){ pendingPropertiesUpdate = true; return; }
+  pendingPropertiesUpdate = false;
   try{ updatePropertiesInner(); }
   catch(e){
     const obj = getActive();
@@ -993,7 +1017,7 @@ function setPenWidth(v){penWidth=Number(v);if(canvas.freeDrawingBrush)canvas.fre
 function setPenColor(v){penColor=v;applyPenBrush()}
 function textPanel(o){
   return `<div class="sec-title">文字</div>
-  <div class="row"><textarea rows="2" onchange="setTextContent(this.value)">${esc(o.text||"")}</textarea></div>
+  <div class="row"><textarea rows="2" oninput="setTextContentLive(this.value)" onchange="setTextContent(this.value)">${esc(o.text||"")}</textarea></div>
   <div class="row"><span class="label">フォント</span><button class="font-btn" onclick="toggleFontPicker()"><span style="font-family:'${esc(o.fontFamily||"Noto Sans JP")}'">${esc(o.fontFamily||"Noto Sans JP")}</span><span style="color:var(--muted)">▾</span></button></div>
   ${fontPickerHTML(o.fontFamily||"Noto Sans JP")}
   <div class="row"><span class="label">サイズ</span><input type="range" min="10" max="240" value="${Math.round(o.fontSize||48)}" oninput="setFontSize(this.value)"><input class="num" type="number" value="${Math.round(o.fontSize||48)}" onchange="setFontSize(this.value)"></div>
@@ -1147,6 +1171,8 @@ function selStyleValue(o, key){
   return (s && s.length) ? s[0][key] : undefined;
 }
 function setTextContent(v){const o=getActive();if(!o)return;o.set("text",v);refresh(o);saveHistory();updateLayers()}
+let textLiveTimer = null;
+function setTextContentLive(v){const o=getActive();if(!o)return;o.set("text",v);refresh(o);clearTimeout(textLiveTimer);textLiveTimer=setTimeout(function(){saveHistory();updateLayers();},500);}
 async function setFont(v){const o=getActive();if(!o)return;if(LOCAL_FONTS.indexOf(v)>=0){try{await ensureLocalFont(v)}catch(e){}} try{await Promise.all([document.fonts.load('400 32px "'+v+'"'),document.fonts.load('700 32px "'+v+'"'),document.fonts.load('900 32px "'+v+'"')]);}catch(e){} if(canvas.getActiveObject()!==o)return;applyTextOrSel(o,{fontFamily:v});o.dirty=true;if(o.initDimensions)o.initDimensions();refresh(o);saveHistory();updateProperties()}
 function ungroupObject(){
   const o = getActive();
@@ -1464,6 +1490,12 @@ function updateLayersInner(){
       name.ondblclick = e=>{ e.stopPropagation(); startRename(obj); };
       item.appendChild(name);
     }
+    if(!editing){
+      const ren = document.createElement("button");
+      ren.className = "lbtn"; ren.textContent = "✎"; ren.title = "名前を変更";
+      ren.onclick = e=>{ e.stopPropagation(); startRename(obj); };
+      item.appendChild(ren);
+    }
     const up = document.createElement("button");
     up.className = "lbtn"; up.textContent = "↑"; up.title = "前に出す";
     up.onclick = e=>{ e.stopPropagation(); canvas.bringForward(obj); canvas.renderAll(); saveHistory(); updateLayers(); };
@@ -1608,8 +1640,17 @@ function applyZoom(){
   if(isMobileView()) canvas.renderAll();
 }
 function changeZoom(d){ zoom = clampZoom(zoom + d); applyZoom(); }
-let spacePan = false, dragPan = null, panX = 0, panY = 0, pinchState = null;
-function applyPan(){ if(pinchState) return; const w = document.getElementById("canvasWrap"); if(!w) return; w.style.transform = isMobileView() ? "translate(calc(-50% + " + panX + "px),calc(-50% + " + panY + "px))" : "translate(" + panX + "px," + panY + "px)"; }
+let spacePan = false, dragPan = null, panX = 0, panY = 0, pinchState = null, baseViewportH = window.innerHeight;
+function sheetShiftY(){
+  if(!isMobileView()) return 0;
+  const rb = document.getElementById("rightbar"), area = document.getElementById("canvasArea");
+  if(!rb || !area || !rb.classList.contains("open")) return 0;
+  const sheetH = Math.min((baseViewportH || window.innerHeight) * 0.64, 600);
+  const maxShift = Math.max(0, area.clientHeight/2 - canvasHeight*zoom/2 - 28);
+  return -Math.min(sheetH/2, maxShift);
+}
+function applyPan(){ if(pinchState) return; const w = document.getElementById("canvasWrap"); if(!w) return; w.style.transform = isMobileView() ? "translate(calc(-50% + " + panX + "px),calc(-50% + " + (panY + sheetShiftY()) + "px))" : "translate(" + panX + "px," + panY + "px)"; }
+function animatePanShift(){ const w = document.getElementById("canvasWrap"); if(w && isMobileView()){ w.style.transition = "transform .25s"; setTimeout(function(){ w.style.transition = ""; }, 270); } applyPan(); }
 function setPanCapture(on){
   const w = document.getElementById("canvasWrap"); if(w) w.style.pointerEvents = on ? "none" : "";
   const a = document.getElementById("canvasArea"); if(a) a.style.cursor = on ? "grab" : "";
@@ -1741,7 +1782,7 @@ function commitPinch(){
   zoom = s.previewZoom;
   const g = zoomGeometry(zoom);
   panX = s.cx - s.baseX - (g.margin + s.ax)*zoom + (s.mobile ? g.width/2 : 0);
-  panY = s.cy - s.baseY - (g.margin + s.ay)*zoom + (s.mobile ? g.height/2 : 0);
+  panY = s.cy - s.baseY - (g.margin + s.ay)*zoom + (s.mobile ? g.height/2 - sheetShiftY() : 0);
   applyZoom();
 }
 function updatePinch(e){
@@ -1767,7 +1808,8 @@ panArea.addEventListener("touchstart", function(e){
       return;
     }
   }
-  touchGesture = { mode:"single" };
+  const st = e.touches[0];
+  touchGesture = { mode:"single", x:st.clientX, y:st.clientY };
 }, { capture:true, passive:false });
 panArea.addEventListener("touchmove", function(e){
   if(e.touches.length >= 2){
@@ -1804,7 +1846,31 @@ function endTouchGesture(e){
     touchGesture = null;
     return;
   }
+  if(touchGesture.mode === "single") handleTextDoubleTap(e);
   touchGesture = null;
+}
+let lastTextTap = null;
+function handleTextDoubleTap(e){
+  if(window.innerWidth>900 || currentTool!=="select" || !e.changedTouches || !e.changedTouches.length) return;
+  const t = e.changedTouches[0];
+  if(touchGesture && Math.hypot(t.clientX-touchGesture.x, t.clientY-touchGesture.y) > 12){ lastTextTap = null; return; }
+  const el = canvas.upperCanvasEl, rect = el.getBoundingClientRect(), vpt = canvas.viewportTransform;
+  if(!rect.width || !rect.height) return;
+  const x = ((t.clientX-rect.left)/rect.width*canvas.getWidth() - vpt[4]) / vpt[0];
+  const y = ((t.clientY-rect.top)/rect.height*canvas.getHeight() - vpt[5]) / vpt[3];
+  const objs = canvas.getObjects().slice().reverse();
+  let hit = null;
+  for(const o of objs){ if(!isTextObj(o) || o.visible===false) continue; const b=o.getBoundingRect(); if(x>=b.left && x<=b.left+b.width && y>=b.top && y<=b.top+b.height){ hit=o; break; } }
+  if(!hit || hit.isEditing){ lastTextTap = null; return; }
+  const now = Date.now();
+  if(lastTextTap && lastTextTap.obj===hit && now-lastTextTap.time<400 && Math.hypot(t.clientX-lastTextTap.x, t.clientY-lastTextTap.y)<32){
+    lastTextTap = null;
+    canvas.setActiveObject(hit);
+    closePanel();
+    setTimeout(function(){ if(!hit.isEditing && hit.enterEditing){ hit.enterEditing(); hit.selectAll(); canvas.requestRenderAll(); } }, 60);
+  } else {
+    lastTextTap = { obj:hit, time:now, x:t.clientX, y:t.clientY };
+  }
 }
 panArea.addEventListener("touchend", endTouchGesture, { capture:true, passive:false });
 panArea.addEventListener("touchcancel", endTouchGesture, { capture:true, passive:false });
@@ -1856,6 +1922,27 @@ function makePdfBlob(jpegDataUrl, pageW, pageH, imgW, imgH){
   for(let i = 0; i < full.length; i++) bytes[i] = full.charCodeAt(i) & 0xff;
   return new Blob([bytes], { type: "application/pdf" });
 }
+function dataUrlToBlob(u){
+  const parts = u.split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/octet-stream";
+  const bin = atob(parts[1]), bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type:mime });
+}
+async function saveExportFile(url, name, format){
+  let blob = null;
+  try{ blob = url.indexOf("blob:")===0 ? await (await fetch(url)).blob() : dataUrlToBlob(url); }catch(e){}
+  if(blob && window.innerWidth<=900 && navigator.share && navigator.canShare){
+    const mime = format==="svg" ? "image/svg+xml" : format==="pdf" ? "application/pdf" : format==="jpeg" ? "image/jpeg" : format==="webp" ? "image/webp" : "image/png";
+    const file = new File([blob], name, { type:mime });
+    if(navigator.canShare({ files:[file] })){
+      try{ await navigator.share({ files:[file], title:name }); return; }
+      catch(e){ if(e && e.name==="AbortError") return; }
+    }
+  }
+  const href = blob ? URL.createObjectURL(blob) : url;
+  const a = document.createElement("a"); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ if(blob) URL.revokeObjectURL(href); if(url.indexOf("blob:")===0) URL.revokeObjectURL(url); }, 4000);
+}
 function downloadPNG(){
   const format = document.getElementById("exportFormat").value;
   const scale = Number(document.getElementById("exportScale").value)||2;
@@ -1883,9 +1970,8 @@ function downloadPNG(){
   canvas.backgroundColor = null;
   canvas.backgroundImage = oldBgImg;
   zoom = oldZoom; applyZoom(); suppressGrid = false; canvas.renderAll();
-  const a = document.createElement("a"); a.href = url; a.download = name; a.click();
-  if(format === "svg" || format === "pdf") setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   closeExport();
+  saveExportFile(url, name, format);
 }
 /* ========= 右クリックメニュー ========= */
 const contextMenu = document.getElementById("contextMenu");
@@ -1895,8 +1981,8 @@ function showContextMenu(x, y){
   contextMenu.querySelectorAll("button").forEach(b=>{ b.disabled = b.dataset.act==="paste" ? !clipboard : !has; });
   contextMenu.style.display = "block";
   const mw = 230, mh = 330;
-  contextMenu.style.left = Math.min(x, window.innerWidth-mw) + "px";
-  contextMenu.style.top = Math.min(y, window.innerHeight-mh) + "px";
+  contextMenu.style.left = Math.max(8, Math.min(x, window.innerWidth-mw)) + "px";
+  contextMenu.style.top = Math.max(8, Math.min(y, window.innerHeight-mh)) + "px";
 }
 function hideContextMenu(){ contextMenu.style.display = "none"; }
 document.getElementById("canvasArea").addEventListener("contextmenu", function(e){
@@ -2065,10 +2151,7 @@ function exportLayerPNG(size){
   const x = c.getContext("2d");
   x.imageSmoothingEnabled = false;
   x.drawImage(src, 0, 0, size, size);
-  const a = document.createElement("a");
-  a.href = c.toDataURL("image/png");
-  a.download = "icon-" + size + "x" + size + ".png";
-  a.click();
+  saveExportFile(c.toDataURL("image/png"), "icon-" + size + "x" + size + ".png", "png");
 }
 function setPxTool(t){
   pxTool = t;
@@ -2364,12 +2447,37 @@ window.addEventListener("pointerup", function(e){
 });
 document.getElementById("canvasArea").addEventListener("pointerdown", function(){ setTimeout(updateUI, 300); });
 canvas.on("text:changed", function(){ updateLayers(); });
+canvas.on("text:editing:entered", function(){ if(window.innerWidth<=900) closePanel(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
-function syncAppHeight(){ const h = window.visualViewport ? window.visualViewport.height : window.innerHeight; document.documentElement.style.setProperty("--app-h", h+"px"); }
-syncAppHeight();
-if(window.visualViewport){ window.visualViewport.addEventListener("resize", syncAppHeight); }
-window.addEventListener("orientationchange", function(){ setTimeout(function(){ syncAppHeight(); fitZoom(); syncPanelToggle(); }, 250); });
-document.addEventListener("focusin", function(e){ if(window.innerWidth<=900 && e.target && e.target.closest && e.target.closest("#rightbar")) setTimeout(function(){ e.target.scrollIntoView({block:"center",behavior:"smooth"}); }, 350); });
+let baseViewportW = window.innerWidth;
+function scrollFocusedIntoSheet(){
+  const ae = document.activeElement;
+  if(!ae || !ae.closest) return;
+  const box = ae.closest(".side-scroll") || ae.closest(".layer-list") || ae.closest(".modal");
+  if(!box) return;
+  const br = box.getBoundingClientRect(), er = ae.getBoundingClientRect();
+  if(er.top < br.top + 8) box.scrollTop -= (br.top + 8 - er.top);
+  else if(er.bottom > br.bottom - 8) box.scrollTop += (er.bottom - (br.bottom - 8));
+}
+function syncViewport(){
+  const vv = window.visualViewport;
+  const vvH = vv ? vv.height : window.innerHeight;
+  const vvTop = vv ? vv.offsetTop : 0;
+  if(window.innerWidth !== baseViewportW){ baseViewportW = window.innerWidth; baseViewportH = window.innerHeight; }
+  baseViewportH = Math.max(baseViewportH, window.innerHeight, vvH + vvTop);
+  let kb = Math.max(0, baseViewportH - (vvH + vvTop));
+  if(kb < 80) kb = 0;
+  document.documentElement.style.setProperty("--vv-h", vvH + "px");
+  document.documentElement.style.setProperty("--base-h", baseViewportH + "px");
+  document.documentElement.style.setProperty("--kb", kb + "px");
+  document.body.classList.toggle("kb-open", kb > 0);
+  if(kb > 0) scrollFocusedIntoSheet();
+}
+syncViewport();
+if(window.visualViewport){ window.visualViewport.addEventListener("resize", syncViewport); window.visualViewport.addEventListener("scroll", syncViewport); }
+window.addEventListener("orientationchange", function(){ setTimeout(function(){ baseViewportW = window.innerWidth; baseViewportH = window.innerHeight; syncViewport(); fitZoom(); syncPanelToggle(); }, 250); });
+document.addEventListener("focusin", function(e){ if(window.innerWidth<=900 && e.target && e.target.closest && e.target.closest("#rightbar")){ setTimeout(scrollFocusedIntoSheet, 60); setTimeout(scrollFocusedIntoSheet, 380); } });
+document.addEventListener("focusout", function(){ setTimeout(function(){ const ae=document.activeElement; if(pendingPropertiesUpdate && !(ae && ae.closest && ae.closest("#properties") && (ae.tagName==="TEXTAREA" || ae.tagName==="INPUT" || ae.tagName==="SELECT"))) updateProperties(); }, 0); });
 setTimeout(fitZoom, 60);
 setTimeout(fitZoom, 400);
 syncPanelToggle();
